@@ -64,46 +64,42 @@ export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
 
   return (
     <>
-      {/* 1. Balanced Command Hero */}
-      <section id="top" className="ds-hero ds-hero-stage" aria-label="ParetoLane Hero">
-        <div className="ds-container">
-          <div className="ds-hero-grid ds-hero-stage-grid">
-            <div className="ds-hero-copy">
-              <h1 className="ds-hero-h1 ds-hero-stage-h1">
-                Sub-second rerouting when chokepoints close.
-              </h1>
-              <p className="ds-hero-sub">
-                ParetoLane shifts blocked cargo across sea, bonded rail, and air—mathematically
-                proving GCC customs, 0% CEPA tariffs, and 2°C–8°C cold-chain limits before
-                dispatch.
-              </p>
-              <div className="ds-hero-actions">
-                <a
-                  href="/contact"
-                  className="ds-cta-pill ds-cta-lg"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/contact', null);
-                  }}
-                >
-                  <span>Request Pilot Access</span>
-                  <ArrowRight size={15} aria-hidden="true" />
-                </a>
-                <a
-                  href="/case-studies"
-                  className="ds-secondary-link ds-cta-lg"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/case-studies');
-                  }}
-                >
-                  Case Studies
-                </a>
-              </div>
-            </div>
+      {/* 1. Full-Bleed Atmospheric Corridor Hero */}
+      <section id="top" className="ds-hero ds-hero-fullbleed" aria-label="ParetoLane Hero">
+        <HeroCorridorMap />
+        <div className="hero-fullbleed-scrim" aria-hidden="true" />
 
-            <div className="ds-hero-visual">
-              <HeroCorridorMap />
+        <div className="ds-container ds-hero-fullbleed-inner">
+          <div className="ds-hero-copy ds-hero-fullbleed-copy">
+            <h1 className="ds-hero-h1 ds-hero-stage-h1">
+              Sub-second rerouting when chokepoints close.
+            </h1>
+            <p className="ds-hero-sub">
+              ParetoLane shifts blocked cargo across sea, bonded rail, and air—mathematically
+              proving GCC customs, 0% CEPA tariffs, and 2°C–8°C cold-chain limits before dispatch.
+            </p>
+            <div className="ds-hero-actions">
+              <a
+                href="/contact"
+                className="ds-cta-pill ds-cta-lg"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/contact', null);
+                }}
+              >
+                <span>Request Pilot Access</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </a>
+              <a
+                href="/case-studies"
+                className="ds-secondary-link ds-cta-lg"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/case-studies');
+                }}
+              >
+                Case Studies
+              </a>
             </div>
           </div>
 

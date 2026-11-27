@@ -9,12 +9,12 @@ interface CountryPolygon {
 
 const CORRIDOR_COUNTRIES = landCountriesRaw as unknown as CountryPolygon[];
 
-const MAP_W = 760;
-const MAP_H = 380;
+const MAP_W = 1440;
+const MAP_H = 680;
 const CAMERA = {
-  centerLon: 60.8,
-  centerLat: 23.2,
-  zoom: 4.88,
+  centerLon: 51.8,
+  centerLat: 22.8,
+  zoom: 5.05,
 };
 
 function project(lon: number, lat: number): [number, number] {
@@ -48,10 +48,10 @@ function buildSmoothPath(points: readonly [number, number][]): string {
   return d;
 }
 
-function buildAirArc(from: [number, number], to: [number, number], lift = 42): string {
+function buildAirArc(from: [number, number], to: [number, number], lift = 68): string {
   const [x1, y1] = project(from[0], from[1]);
   const [x2, y2] = project(to[0], to[1]);
-  const cx = (x1 + x2) / 2 + 10;
+  const cx = (x1 + x2) / 2 + 24;
   const cy = (y1 + y2) / 2 - lift;
   return `M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
 }
@@ -65,10 +65,10 @@ const PORTS = {
   AEKHL: { lon: 54.6775, lat: 24.8058 },
   AEAUH: { lon: 54.6511, lat: 24.433 },
   HORMUZ: { lon: 56.42, lat: 26.42 },
-  EU_EXIT: { lon: 44.2, lat: 30.2 },
+  EU_EXIT: { lon: 41.2, lat: 33.4 },
 } as const;
 
-interface MinimalScenario {
+interface CorridorScene {
   id: 'hormuz' | 'oman';
   caption: string;
   seaPoints: readonly [number, number][];
@@ -76,10 +76,10 @@ interface MinimalScenario {
   hasAirBridge: boolean;
 }
 
-const SCENARIOS: readonly MinimalScenario[] = [
+const SCENES: readonly CorridorScene[] = [
   {
     id: 'hormuz',
-    caption: 'Hormuz Bypass · Sea → Rail → Air · 184 ms',
+    caption: 'Hormuz Bypass · Sea → Rail → Air · Z3 SAT · 184 ms',
     seaPoints: [
       [72.9492, 18.9499],
       [66.2, 21.8],
@@ -95,7 +95,7 @@ const SCENARIOS: readonly MinimalScenario[] = [
   },
   {
     id: 'oman',
-    caption: 'Oman Green Lane · Sealed e-TIR · 142 ms',
+    caption: 'Oman Green Lane · Sealed e-TIR · 0% CEPA · 142 ms',
     seaPoints: [
       [72.9492, 18.9499],
       [66.0, 21.3],
@@ -119,12 +119,12 @@ const BLOCKED_HORMUZ_POINTS: readonly [number, number][] = [
   [55.0273, 24.9857],
 ];
 
-const GRATICULE_LONS = [48, 54, 60, 66, 72] as const;
-const GRATICULE_LATS = [16, 20, 24, 28] as const;
+const GRATICULE_LONS = [30, 36, 42, 48, 54, 60, 66, 72, 78] as const;
+const GRATICULE_LATS = [12, 16, 20, 24, 28, 32] as const;
 
 export function HeroCorridorMap() {
   const [idx, setIdx] = useState(0);
-  const scenario = SCENARIOS[idx];
+  const scene = SCENES[idx];
 
   useEffect(() => {
     if (
@@ -134,7 +134,7 @@ export function HeroCorridorMap() {
       return;
     }
     const id = window.setInterval(() => {
-      setIdx((prev) => (prev + 1) % SCENARIOS.length);
+      setIdx((prev) => (prev + 1) % SCENES.length);
     }, 5500);
     return () => window.clearInterval(id);
   }, []);
@@ -159,8 +159,8 @@ export function HeroCorridorMap() {
   );
 
   const blockedPath = useMemo(() => buildSmoothPath(BLOCKED_HORMUZ_POINTS), []);
-  const seaPath = useMemo(() => buildSmoothPath(scenario.seaPoints), [scenario]);
-  const landPath = useMemo(() => buildSmoothPath(scenario.landPoints), [scenario]);
+  const seaPath = useMemo(() => buildSmoothPath(scene.seaPoints), [scene]);
+  const landPath = useMemo(() => buildSmoothPath(scene.landPoints), [scene]);
   const airPath = useMemo(
     () => buildAirArc([PORTS.AEAUH.lon, PORTS.AEAUH.lat], [PORTS.EU_EXIT.lon, PORTS.EU_EXIT.lat]),
     []
@@ -174,21 +174,20 @@ export function HeroCorridorMap() {
   const pEu = project(PORTS.EU_EXIT.lon, PORTS.EU_EXIT.lat);
   const pHormuz = project(PORTS.HORMUZ.lon, PORTS.HORMUZ.lat);
 
-  const isOman = scenario.id === 'oman';
+  const isOman = scene.id === 'oman';
 
   return (
-    <div className="hero-map-minimal" aria-label="Autonomous Gulf Corridor Rerouting Map">
+    <div className="hero-fullbleed-map" aria-hidden="true">
       <svg
         viewBox={`0 0 ${MAP_W} ${MAP_H}`}
-        className="hero-map-svg"
-        role="img"
-        aria-label="Live reroute map bypassing a blocked Strait of Hormuz across sea, bonded rail, and air"
+        preserveAspectRatio="xMidYMid slice"
+        className="hero-fullbleed-svg"
       >
         <defs>
-          <radialGradient id="heroOceanGlow" cx="44%" cy="48%" r="64%">
-            <stop offset="0%" stopColor="oklch(20.5% 0.055 240)" stopOpacity="0.96" />
-            <stop offset="68%" stopColor="oklch(13.5% 0.036 256)" stopOpacity="1" />
-            <stop offset="100%" stopColor="oklch(10.8% 0.032 262)" stopOpacity="1" />
+          <radialGradient id="heroFullOcean" cx="68%" cy="46%" r="62%">
+            <stop offset="0%" stopColor="oklch(21% 0.055 240)" stopOpacity="0.96" />
+            <stop offset="62%" stopColor="oklch(13.5% 0.036 256)" stopOpacity="1" />
+            <stop offset="100%" stopColor="oklch(11% 0.032 262)" stopOpacity="1" />
           </radialGradient>
 
           <linearGradient id="verifiedRouteGrad" x1="100%" y1="70%" x2="0%" y2="10%">
@@ -203,7 +202,7 @@ export function HeroCorridorMap() {
           </linearGradient>
 
           <filter id="routeGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feGaussianBlur stdDeviation="3.6" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
@@ -211,9 +210,9 @@ export function HeroCorridorMap() {
           </filter>
         </defs>
 
-        <rect x="0" y="0" width={MAP_W} height={MAP_H} fill="url(#heroOceanGlow)" />
+        <rect x="0" y="0" width={MAP_W} height={MAP_H} fill="url(#heroFullOcean)" />
 
-        <g className="hero-map-graticule" aria-hidden="true">
+        <g className="hero-map-graticule">
           {GRATICULE_LONS.map((lon) => {
             const [x] = project(lon, 23);
             return <line key={`lon-${lon}`} x1={x} y1={0} x2={x} y2={MAP_H} />;
@@ -224,16 +223,29 @@ export function HeroCorridorMap() {
           })}
         </g>
 
-        <g className="hero-map-land" aria-hidden="true">
+        <g className="hero-map-land">
           {countryPaths.map((c) => (
             <path key={c.name} d={c.d} className={c.gulf ? 'hero-land-gulf' : 'hero-land-base'} />
           ))}
         </g>
 
-        {/* Blocked Hormuz maritime path */}
+        {/* Subtle sea labels */}
+        <g className="hero-map-water-labels">
+          <text x={985} y={445}>
+            ARABIAN SEA
+          </text>
+          <text x={940} y={306}>
+            GULF OF OMAN
+          </text>
+          <text x={695} y={206}>
+            PERSIAN GULF
+          </text>
+        </g>
+
+        {/* Blocked Strait of Hormuz maritime route */}
         <path d={blockedPath} className="hero-route-blocked" />
 
-        {/* Active verified sea leg */}
+        {/* Verified sea leg */}
         <path d={seaPath} className="hero-route-glow" filter="url(#routeGlow)" />
         <path d={seaPath} className="hero-route-verified" />
         <path d={seaPath} className="hero-route-flow" />
@@ -242,57 +254,58 @@ export function HeroCorridorMap() {
         <path d={landPath} className="hero-route-land-glow" filter="url(#routeGlow)" />
         <path d={landPath} className="hero-route-land" />
 
-        {/* Europe air bridge */}
-        {scenario.hasAirBridge && (
+        {/* Widebody Air Bridge toward Frankfurt */}
+        {scene.hasAirBridge && (
           <>
             <path d={airPath} className="hero-route-air-glow" filter="url(#routeGlow)" />
             <path d={airPath} className="hero-route-air" />
             <path d={airPath} className="hero-route-air-flow" />
             <g transform={`translate(${pEu[0]}, ${pEu[1]})`}>
-              <circle r={4} className="hero-dot-air" />
+              <circle r={4.5} className="hero-dot-air" />
             </g>
-            <text x={pEu[0] + 14} y={pEu[1] - 6} className="hero-minimal-label hero-callout-amber">
-              Frankfurt
+            <text x={pEu[0] + 14} y={pEu[1] + 4} className="hero-minimal-label hero-callout-amber">
+              Frankfurt Air Bridge
             </text>
           </>
         )}
 
         {/* Strait of Hormuz hazard beacon */}
         <g transform={`translate(${pHormuz[0]}, ${pHormuz[1]})`}>
-          <circle r={20} className="hero-hazard-ring-outer" />
-          <circle r={10.5} className="hero-hazard-ring-inner" />
-          <circle r={4} className="hero-hazard-core" />
+          <circle r={24} className="hero-hazard-ring-outer" />
+          <circle r={12} className="hero-hazard-ring-inner" />
+          <circle r={4.5} className="hero-hazard-core" />
         </g>
-        <text x={pHormuz[0] + 18} y={pHormuz[1] - 14} className="hero-minimal-label-danger">
+        <text x={pHormuz[0] + 22} y={pHormuz[1] - 12} className="hero-minimal-label-danger">
           Strait of Hormuz · Blocked
         </text>
 
-        {/* Minimal port nodes (4 max — clean, zero overlapping boxes) */}
+        {/* Origin: Nhava Sheva */}
         <g transform={`translate(${pInnsa[0]}, ${pInnsa[1]})`}>
-          <circle r={7.5} className="hero-dot-halo" />
-          <circle r={4.4} className="hero-dot-emerald" />
+          <circle r={9} className="hero-dot-halo" />
+          <circle r={5} className="hero-dot-emerald" />
         </g>
-        <text x={pInnsa[0] - 12} y={pInnsa[1] - 14} textAnchor="end" className="hero-minimal-label">
+        <text x={pInnsa[0] - 14} y={pInnsa[1] - 16} textAnchor="end" className="hero-minimal-label">
           Nhava Sheva
         </text>
 
+        {/* Active corridor waypoints */}
         {!isOman ? (
           <>
             <g transform={`translate(${pAefjr[0]}, ${pAefjr[1]})`}>
-              <circle r={7.5} className="hero-dot-halo" />
-              <circle r={4.2} className="hero-dot-emerald" />
+              <circle r={8.5} className="hero-dot-halo" />
+              <circle r={4.6} className="hero-dot-emerald" />
             </g>
-            <text x={pAefjr[0] + 14} y={pAefjr[1] + 4} className="hero-minimal-label">
+            <text x={pAefjr[0] + 16} y={pAefjr[1] + 4} className="hero-minimal-label">
               Fujairah
             </text>
 
             <g transform={`translate(${pAeauh[0]}, ${pAeauh[1]})`}>
-              <circle r={7.5} className="hero-dot-halo-amber" />
-              <circle r={4.2} className="hero-dot-air" />
+              <circle r={8.5} className="hero-dot-halo-amber" />
+              <circle r={4.6} className="hero-dot-air" />
             </g>
             <text
-              x={pAeauh[0] - 14}
-              y={pAeauh[1] + 16}
+              x={pAeauh[0] - 16}
+              y={pAeauh[1] + 20}
               textAnchor="end"
               className="hero-minimal-label"
             >
@@ -302,20 +315,20 @@ export function HeroCorridorMap() {
         ) : (
           <>
             <g transform={`translate(${pOmsoh[0]}, ${pOmsoh[1]})`}>
-              <circle r={7.5} className="hero-dot-halo" />
-              <circle r={4.2} className="hero-dot-emerald" />
+              <circle r={8.5} className="hero-dot-halo" />
+              <circle r={4.6} className="hero-dot-emerald" />
             </g>
-            <text x={pOmsoh[0] + 14} y={pOmsoh[1] + 5} className="hero-minimal-label">
+            <text x={pOmsoh[0] + 16} y={pOmsoh[1] + 5} className="hero-minimal-label">
               Sohar
             </text>
 
             <g transform={`translate(${pAekhl[0]}, ${pAekhl[1]})`}>
-              <circle r={7.5} className="hero-dot-halo" />
-              <circle r={4.2} className="hero-dot-emerald" />
+              <circle r={8.5} className="hero-dot-halo" />
+              <circle r={4.6} className="hero-dot-emerald" />
             </g>
             <text
-              x={pAekhl[0] - 14}
-              y={pAekhl[1] + 16}
+              x={pAekhl[0] - 16}
+              y={pAekhl[1] + 20}
               textAnchor="end"
               className="hero-minimal-label"
             >
@@ -324,9 +337,9 @@ export function HeroCorridorMap() {
           </>
         )}
 
-        {/* Quiet single-line status caption inside bottom-left */}
-        <text x={18} y={MAP_H - 16} className="hero-minimal-caption">
-          {scenario.caption}
+        {/* Quiet status caption docked bottom-right */}
+        <text x={MAP_W - 42} y={MAP_H - 138} textAnchor="end" className="hero-minimal-caption">
+          {scene.caption}
         </text>
       </svg>
     </div>
