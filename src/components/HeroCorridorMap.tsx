@@ -269,8 +269,20 @@ export function HeroCorridorMap({
 }: HeroCorridorMapProps) {
   const [idx, setIdx] = useState(0);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [isCompactViewport, setIsCompactViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 860px)').matches : false
+  );
   const leaveTimerRef = useRef<number | null>(null);
   const scene = SCENES[idx];
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 860px)');
+    const onChange = (e: MediaQueryListEvent) => setIsCompactViewport(e.matches);
+    setIsCompactViewport(mq.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
 
   // Immediately yield hover state when pointer moves onto higher-priority text/CTA layers
   useEffect(() => {
@@ -319,7 +331,31 @@ export function HeroCorridorMap({
     onHoverDetailChange?.(detail);
   };
 
+  const toggleTapDetail = (detail: MapHoverDetail) => {
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+    if (hoveredId === detail.id) {
+      setHoveredId(null);
+      onHoverDetailChange?.(null);
+    } else {
+      setHoveredId(detail.id);
+      onHoverDetailChange?.(detail);
+    }
+  };
+
+  const clearDetailNow = () => {
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+    setHoveredId(null);
+    onHoverDetailChange?.(null);
+  };
+
   const scheduleLeave = () => {
+    if (isCompactViewport) return;
     if (leaveTimerRef.current !== null) {
       window.clearTimeout(leaveTimerRef.current);
     }
@@ -372,14 +408,22 @@ export function HeroCorridorMap({
     return hoveredId === id ? 'is-focused' : 'is-dimmed';
   };
 
+  const activeViewBox = isCompactViewport ? '820 55 560 410' : `0 0 ${MAP_W} ${MAP_H}`;
+  const activeAspect = isCompactViewport ? 'xMidYMid meet' : 'xMaxYMid slice';
+
   return (
     <div className={`hero-fullbleed-map ${hoveredId ? 'has-hover' : ''}`}>
       <svg
-        viewBox={`0 0 ${MAP_W} ${MAP_H}`}
-        preserveAspectRatio="xMaxYMid slice"
+        viewBox={activeViewBox}
+        preserveAspectRatio={activeAspect}
         className="hero-fullbleed-svg"
         role="img"
-        aria-label="Interactive Gulf corridor map. Hover over ports or routes to inspect compliance and transit details."
+        aria-label="Interactive Gulf corridor map. Hover or tap ports and routes to inspect compliance and transit details."
+        onClick={(e) => {
+          if (e.target === e.currentTarget || (e.target as Element).tagName === 'rect') {
+            clearDetailNow();
+          }
+        }}
       >
         <defs>
           <radialGradient id="heroFullOcean" cx="68%" cy="46%" r="62%">
@@ -445,8 +489,12 @@ export function HeroCorridorMap({
           tabIndex={0}
           role="button"
           aria-label={BLOCKED_ROUTE_DETAIL.title}
-          onMouseEnter={() => enterDetail(BLOCKED_ROUTE_DETAIL)}
+          onMouseEnter={() => !isCompactViewport && enterDetail(BLOCKED_ROUTE_DETAIL)}
           onMouseLeave={scheduleLeave}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleTapDetail(BLOCKED_ROUTE_DETAIL);
+          }}
           onFocus={() => enterDetail(BLOCKED_ROUTE_DETAIL)}
           onBlur={scheduleLeave}
         >
@@ -460,8 +508,12 @@ export function HeroCorridorMap({
           tabIndex={0}
           role="button"
           aria-label={scene.seaDetail.title}
-          onMouseEnter={() => enterDetail(scene.seaDetail)}
+          onMouseEnter={() => !isCompactViewport && enterDetail(scene.seaDetail)}
           onMouseLeave={scheduleLeave}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleTapDetail(scene.seaDetail);
+          }}
           onFocus={() => enterDetail(scene.seaDetail)}
           onBlur={scheduleLeave}
         >
@@ -477,8 +529,12 @@ export function HeroCorridorMap({
           tabIndex={0}
           role="button"
           aria-label={scene.landDetail.title}
-          onMouseEnter={() => enterDetail(scene.landDetail)}
+          onMouseEnter={() => !isCompactViewport && enterDetail(scene.landDetail)}
           onMouseLeave={scheduleLeave}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleTapDetail(scene.landDetail);
+          }}
           onFocus={() => enterDetail(scene.landDetail)}
           onBlur={scheduleLeave}
         >
@@ -495,8 +551,12 @@ export function HeroCorridorMap({
               tabIndex={0}
               role="button"
               aria-label={AIR_ROUTE_DETAIL.title}
-              onMouseEnter={() => enterDetail(AIR_ROUTE_DETAIL)}
+              onMouseEnter={() => !isCompactViewport && enterDetail(AIR_ROUTE_DETAIL)}
               onMouseLeave={scheduleLeave}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleTapDetail(AIR_ROUTE_DETAIL);
+              }}
               onFocus={() => enterDetail(AIR_ROUTE_DETAIL)}
               onBlur={scheduleLeave}
             >
@@ -511,12 +571,16 @@ export function HeroCorridorMap({
               tabIndex={0}
               role="button"
               aria-label={PORT_DETAILS['port-eufra'].title}
-              onMouseEnter={() => enterDetail(PORT_DETAILS['port-eufra'])}
+              onMouseEnter={() => !isCompactViewport && enterDetail(PORT_DETAILS['port-eufra'])}
               onMouseLeave={scheduleLeave}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleTapDetail(PORT_DETAILS['port-eufra']);
+              }}
               onFocus={() => enterDetail(PORT_DETAILS['port-eufra'])}
               onBlur={scheduleLeave}
             >
-              <circle cx={pEu[0]} cy={pEu[1]} r={22} className="hero-port-hit" />
+              <circle cx={pEu[0]} cy={pEu[1]} r={24} className="hero-port-hit" />
               <circle cx={pEu[0]} cy={pEu[1]} r={4.5} className="hero-dot-air" />
               <text x={pEu[0] + 14} y={pEu[1] + 4} className="hero-minimal-label hero-callout-amber">
                 Frankfurt Air Bridge
@@ -531,8 +595,12 @@ export function HeroCorridorMap({
           tabIndex={0}
           role="button"
           aria-label={PORT_DETAILS['port-hormuz'].title}
-          onMouseEnter={() => enterDetail(PORT_DETAILS['port-hormuz'])}
+          onMouseEnter={() => !isCompactViewport && enterDetail(PORT_DETAILS['port-hormuz'])}
           onMouseLeave={scheduleLeave}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleTapDetail(PORT_DETAILS['port-hormuz']);
+          }}
           onFocus={() => enterDetail(PORT_DETAILS['port-hormuz'])}
           onBlur={scheduleLeave}
         >
@@ -553,12 +621,16 @@ export function HeroCorridorMap({
           tabIndex={0}
           role="button"
           aria-label={PORT_DETAILS['port-innsa'].title}
-          onMouseEnter={() => enterDetail(PORT_DETAILS['port-innsa'])}
+          onMouseEnter={() => !isCompactViewport && enterDetail(PORT_DETAILS['port-innsa'])}
           onMouseLeave={scheduleLeave}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleTapDetail(PORT_DETAILS['port-innsa']);
+          }}
           onFocus={() => enterDetail(PORT_DETAILS['port-innsa'])}
           onBlur={scheduleLeave}
         >
-          <circle cx={pInnsa[0]} cy={pInnsa[1]} r={26} className="hero-port-hit" />
+          <circle cx={pInnsa[0]} cy={pInnsa[1]} r={28} className="hero-port-hit" />
           <g transform={`translate(${pInnsa[0]}, ${pInnsa[1]})`}>
             <circle r={9} className="hero-dot-halo" />
             <circle r={5} className="hero-dot-emerald" />
@@ -576,12 +648,16 @@ export function HeroCorridorMap({
               tabIndex={0}
               role="button"
               aria-label={PORT_DETAILS['port-aefjr'].title}
-              onMouseEnter={() => enterDetail(PORT_DETAILS['port-aefjr'])}
+              onMouseEnter={() => !isCompactViewport && enterDetail(PORT_DETAILS['port-aefjr'])}
               onMouseLeave={scheduleLeave}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleTapDetail(PORT_DETAILS['port-aefjr']);
+              }}
               onFocus={() => enterDetail(PORT_DETAILS['port-aefjr'])}
               onBlur={scheduleLeave}
             >
-              <circle cx={pAefjr[0]} cy={pAefjr[1]} r={22} className="hero-port-hit" />
+              <circle cx={pAefjr[0]} cy={pAefjr[1]} r={24} className="hero-port-hit" />
               <g transform={`translate(${pAefjr[0]}, ${pAefjr[1]})`}>
                 <circle r={8.5} className="hero-dot-halo" />
                 <circle r={4.6} className="hero-dot-emerald" />
@@ -596,12 +672,16 @@ export function HeroCorridorMap({
               tabIndex={0}
               role="button"
               aria-label={PORT_DETAILS['port-aeauh'].title}
-              onMouseEnter={() => enterDetail(PORT_DETAILS['port-aeauh'])}
+              onMouseEnter={() => !isCompactViewport && enterDetail(PORT_DETAILS['port-aeauh'])}
               onMouseLeave={scheduleLeave}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleTapDetail(PORT_DETAILS['port-aeauh']);
+              }}
               onFocus={() => enterDetail(PORT_DETAILS['port-aeauh'])}
               onBlur={scheduleLeave}
             >
-              <circle cx={pAeauh[0]} cy={pAeauh[1]} r={22} className="hero-port-hit" />
+              <circle cx={pAeauh[0]} cy={pAeauh[1]} r={24} className="hero-port-hit" />
               <g transform={`translate(${pAeauh[0]}, ${pAeauh[1]})`}>
                 <circle r={8.5} className="hero-dot-halo-amber" />
                 <circle r={4.6} className="hero-dot-air" />
@@ -623,12 +703,16 @@ export function HeroCorridorMap({
               tabIndex={0}
               role="button"
               aria-label={PORT_DETAILS['port-omsoh'].title}
-              onMouseEnter={() => enterDetail(PORT_DETAILS['port-omsoh'])}
+              onMouseEnter={() => !isCompactViewport && enterDetail(PORT_DETAILS['port-omsoh'])}
               onMouseLeave={scheduleLeave}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleTapDetail(PORT_DETAILS['port-omsoh']);
+              }}
               onFocus={() => enterDetail(PORT_DETAILS['port-omsoh'])}
               onBlur={scheduleLeave}
             >
-              <circle cx={pOmsoh[0]} cy={pOmsoh[1]} r={22} className="hero-port-hit" />
+              <circle cx={pOmsoh[0]} cy={pOmsoh[1]} r={24} className="hero-port-hit" />
               <g transform={`translate(${pOmsoh[0]}, ${pOmsoh[1]})`}>
                 <circle r={8.5} className="hero-dot-halo" />
                 <circle r={4.2} className="hero-dot-emerald" />
@@ -643,12 +727,16 @@ export function HeroCorridorMap({
               tabIndex={0}
               role="button"
               aria-label={PORT_DETAILS['port-aekhl'].title}
-              onMouseEnter={() => enterDetail(PORT_DETAILS['port-aekhl'])}
+              onMouseEnter={() => !isCompactViewport && enterDetail(PORT_DETAILS['port-aekhl'])}
               onMouseLeave={scheduleLeave}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleTapDetail(PORT_DETAILS['port-aekhl']);
+              }}
               onFocus={() => enterDetail(PORT_DETAILS['port-aekhl'])}
               onBlur={scheduleLeave}
             >
-              <circle cx={pAekhl[0]} cy={pAekhl[1]} r={22} className="hero-port-hit" />
+              <circle cx={pAekhl[0]} cy={pAekhl[1]} r={24} className="hero-port-hit" />
               <g transform={`translate(${pAekhl[0]}, ${pAekhl[1]})`}>
                 <circle r={8.5} className="hero-dot-halo" />
                 <circle r={4.6} className="hero-dot-emerald" />

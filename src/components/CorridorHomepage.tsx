@@ -202,7 +202,9 @@ export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
                 )}
               </div>
               <div className="ds-hero-live-caption mono" aria-live="polite">
-                {mapCaption} · Hover ports or routes to inspect
+                <span>{mapCaption}</span>
+                <span className="ds-caption-hint-desktop"> · Hover ports or routes to inspect</span>
+                <span className="ds-caption-hint-mobile"> · Tap ports or routes to inspect</span>
               </div>
             </div>
             <div
