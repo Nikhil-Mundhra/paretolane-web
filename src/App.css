@@ -5166,14 +5166,14 @@ dialog.customs-dialog::backdrop {
     linear-gradient(
       90deg,
       oklch(11% 0.032 262 / 0.96) 0%,
-      oklch(11% 0.032 262 / 0.88) 32%,
-      oklch(11% 0.032 262 / 0.34) 56%,
-      oklch(11% 0.032 262 / 0.06) 80%,
+      oklch(11% 0.032 262 / 0.86) 27%,
+      oklch(11% 0.032 262 / 0.24) 48%,
+      oklch(11% 0.032 262 / 0.04) 72%,
       transparent 100%
     ),
     linear-gradient(
       180deg,
-      oklch(11% 0.032 262 / 0.35) 0%,
+      oklch(11% 0.032 262 / 0.28) 0%,
       transparent 16%,
       transparent 72%,
       oklch(11% 0.032 262 / 0.94) 100%
@@ -5200,9 +5200,23 @@ dialog.customs-dialog::backdrop {
   max-width: 46ch;
 }
 
+.ds-hero-bottom-dock {
+  margin-top: clamp(2.5rem, 6vh, 4.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ds-hero-live-caption {
+  align-self: flex-end;
+  font-size: 0.76rem;
+  color: var(--ink-slate-muted);
+  text-align: right;
+}
+
 .ds-hero-fullbleed .ds-hero-proof-strip {
-  margin-top: clamp(3rem, 7vh, 5.5rem);
-  padding-top: 1.5rem;
+  margin-top: 0;
+  padding-top: 1.4rem;
   border-top: 1px solid oklch(98% 0.004 245 / 0.14);
 }
 

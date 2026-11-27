@@ -44,6 +44,7 @@ const HOME_PILLARS = [
 
 export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
   const [showreelPlaying, setShowreelPlaying] = useState(false);
+  const [mapCaption, setMapCaption] = useState('Hormuz Bypass · Sea → Rail → Air · Z3 SAT · 184 ms');
   const showreelVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const handleToggleShowreel = () => {
@@ -66,7 +67,7 @@ export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
     <>
       {/* 1. Full-Bleed Atmospheric Corridor Hero */}
       <section id="top" className="ds-hero ds-hero-fullbleed" aria-label="ParetoLane Hero">
-        <HeroCorridorMap />
+        <HeroCorridorMap onCaptionChange={setMapCaption} />
         <div className="hero-fullbleed-scrim" aria-hidden="true" />
 
         <div className="ds-container ds-hero-fullbleed-inner">
@@ -103,13 +104,18 @@ export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
             </div>
           </div>
 
-          <div className="ds-hero-proof-strip" aria-label="Corridor benchmarks">
-            {HERO_PROOF_METRICS.map((item) => (
-              <div key={item.label} className="ds-hero-proof-cell">
-                <strong className="tabular">{item.value}</strong>
-                <span>{item.label}</span>
-              </div>
-            ))}
+          <div className="ds-hero-bottom-dock">
+            <div className="ds-hero-live-caption mono" aria-live="polite">
+              {mapCaption}
+            </div>
+            <div className="ds-hero-proof-strip" aria-label="Corridor benchmarks">
+              {HERO_PROOF_METRICS.map((item) => (
+                <div key={item.label} className="ds-hero-proof-cell">
+                  <strong className="tabular">{item.value}</strong>
+                  <span>{item.label}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

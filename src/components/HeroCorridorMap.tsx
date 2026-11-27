@@ -122,9 +122,13 @@ const BLOCKED_HORMUZ_POINTS: readonly [number, number][] = [
 const GRATICULE_LONS = [30, 36, 42, 48, 54, 60, 66, 72, 78] as const;
 const GRATICULE_LATS = [12, 16, 20, 24, 28, 32] as const;
 
-export function HeroCorridorMap() {
+export function HeroCorridorMap({ onCaptionChange }: { onCaptionChange?: (caption: string) => void }) {
   const [idx, setIdx] = useState(0);
   const scene = SCENES[idx];
+
+  useEffect(() => {
+    onCaptionChange?.(scene.caption);
+  }, [scene.caption, onCaptionChange]);
 
   useEffect(() => {
     if (
@@ -284,7 +288,7 @@ export function HeroCorridorMap() {
           <circle r={9} className="hero-dot-halo" />
           <circle r={5} className="hero-dot-emerald" />
         </g>
-        <text x={pInnsa[0] - 14} y={pInnsa[1] - 16} textAnchor="end" className="hero-minimal-label">
+        <text x={pInnsa[0] - 10} y={pInnsa[1] - 24} textAnchor="end" className="hero-minimal-label">
           Nhava Sheva
         </text>
 
@@ -337,10 +341,6 @@ export function HeroCorridorMap() {
           </>
         )}
 
-        {/* Quiet status caption docked bottom-right */}
-        <text x={MAP_W - 42} y={MAP_H - 138} textAnchor="end" className="hero-minimal-caption">
-          {scene.caption}
-        </text>
       </svg>
     </div>
   );
