@@ -12,9 +12,9 @@ const CORRIDOR_COUNTRIES = landCountriesRaw as unknown as CountryPolygon[];
 const MAP_W = 1440;
 const MAP_H = 680;
 const CAMERA = {
-  centerLon: 51.8,
+  centerLon: 41.5,
   centerLat: 22.8,
-  zoom: 5.05,
+  zoom: 4.72,
 };
 
 function project(lon: number, lat: number): [number, number] {
@@ -48,10 +48,10 @@ function buildSmoothPath(points: readonly [number, number][]): string {
   return d;
 }
 
-function buildAirArc(from: [number, number], to: [number, number], lift = 68): string {
+function buildAirArc(from: [number, number], to: [number, number], lift = 36): string {
   const [x1, y1] = project(from[0], from[1]);
   const [x2, y2] = project(to[0], to[1]);
-  const cx = (x1 + x2) / 2 + 24;
+  const cx = (x1 + x2) / 2 + 28;
   const cy = (y1 + y2) / 2 - lift;
   return `M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;
 }
@@ -65,7 +65,7 @@ const PORTS = {
   AEKHL: { lon: 54.6775, lat: 24.8058 },
   AEAUH: { lon: 54.6511, lat: 24.433 },
   HORMUZ: { lon: 56.42, lat: 26.42 },
-  EU_EXIT: { lon: 41.2, lat: 33.4 },
+  EU_EXIT: { lon: 50.8, lat: 34.4 },
 } as const;
 
 interface CorridorScene {
@@ -184,7 +184,7 @@ export function HeroCorridorMap({ onCaptionChange }: { onCaptionChange?: (captio
     <div className="hero-fullbleed-map" aria-hidden="true">
       <svg
         viewBox={`0 0 ${MAP_W} ${MAP_H}`}
-        preserveAspectRatio="xMidYMid slice"
+        preserveAspectRatio="xMaxYMid slice"
         className="hero-fullbleed-svg"
       >
         <defs>
@@ -235,13 +235,13 @@ export function HeroCorridorMap({ onCaptionChange }: { onCaptionChange?: (captio
 
         {/* Subtle sea labels */}
         <g className="hero-map-water-labels">
-          <text x={985} y={445}>
+          <text x={1115} y={448}>
             ARABIAN SEA
           </text>
-          <text x={940} y={306}>
+          <text x={1095} y={320}>
             GULF OF OMAN
           </text>
-          <text x={695} y={206}>
+          <text x={872} y={224}>
             PERSIAN GULF
           </text>
         </g>

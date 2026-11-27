@@ -5187,21 +5187,23 @@ dialog.customs-dialog::backdrop {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding-top: clamp(4rem, 9vh, 6.25rem);
+  padding-top: 2.5rem;
   padding-bottom: 2.25rem;
 }
 
 .ds-hero-fullbleed-copy {
-  max-width: 540px;
+  margin-block: auto;
+  padding-block: 1.5rem;
+  max-width: 450px;
 }
 
 .ds-hero-fullbleed .ds-hero-sub {
   color: var(--ink-ice);
-  max-width: 46ch;
+  max-width: 42ch;
 }
 
 .ds-hero-bottom-dock {
-  margin-top: clamp(2.5rem, 6vh, 4.5rem);
+  margin-top: 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
