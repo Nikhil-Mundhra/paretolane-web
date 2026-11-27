@@ -4908,3 +4908,221 @@ dialog.customs-dialog::backdrop {
   font-size: 0.82rem;
   color: var(--ink-slate-muted);
 }
+
+
+/* ==========================================================================
+   Hero Balance & Passive Live Simulation Refinements
+   ========================================================================== */
+
+.ds-hero-stage {
+  padding: 3rem 0 2.25rem;
+}
+
+.ds-hero-stage-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+  gap: 3rem;
+  align-items: center;
+}
+
+.ds-hero-stage-h1 {
+  font-size: clamp(2.65rem, 4.1vw, 3.85rem);
+  line-height: 1.03;
+  letter-spacing: -0.034em;
+  max-width: 14ch;
+}
+
+.hero-map-live-title {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.hero-live-scenario {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-paper);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-map-canvas {
+  aspect-ratio: 780 / 360;
+}
+
+.hero-callout-box-amber {
+  fill: oklch(13% 0.032 258 / 0.94);
+  stroke: color-mix(in oklch, var(--brand-amber) 50%, var(--surface-studio-border));
+  stroke-width: 1;
+}
+
+.hero-map-telemetry-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--surface-studio-border);
+  background: var(--surface-studio-card);
+}
+
+.hero-map-telemetry-row .hero-map-telem-cell {
+  border-bottom: 0;
+  border-right: 1px solid var(--surface-studio-border-soft);
+  padding: 0.7rem 0.85rem;
+}
+
+.hero-map-telemetry-row .hero-map-telem-cell:last-child {
+  border-right: 0;
+}
+
+@media (max-width: 680px) {
+  .hero-map-telemetry-row {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-map-telemetry-row .hero-map-telem-cell {
+    border-right: 0;
+    border-bottom: 1px solid var(--surface-studio-border-soft);
+  }
+
+  .hero-map-telemetry-row .hero-map-telem-cell:last-child {
+    border-bottom: 0;
+  }
+}
+
+
+/* ==========================================================================
+   Minimalist Hero Map & Focused 3-Band Landing Page
+   ========================================================================== */
+
+.ds-hero-stage {
+  padding: 3.5rem 0 2.5rem;
+}
+
+.ds-hero-stage-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 3.25rem;
+  align-items: center;
+}
+
+.hero-map-minimal {
+  border-radius: 14px;
+  border: 1px solid var(--surface-studio-border);
+  background: var(--surface-studio-bg);
+  overflow: hidden;
+  aspect-ratio: 760 / 380;
+  box-shadow: 0 24px 60px color-mix(in oklch, var(--shadow-ambient) 82%, transparent);
+}
+
+.hero-minimal-label {
+  fill: var(--ink-paper);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: oklch(11% 0.032 260 / 0.92);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+.hero-minimal-label-danger {
+  fill: var(--danger-soft);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: oklch(11% 0.032 260 / 0.92);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+.hero-minimal-caption {
+  fill: var(--ink-slate-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.ds-home-pillars {
+  padding: 3.5rem 0;
+}
+
+.ds-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 900px) {
+  .ds-pillars-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ds-pillar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.65rem;
+  border-radius: 12px;
+  border: 1px solid var(--surface-studio-border);
+  background: var(--surface-studio-card);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.ds-pillar-card:hover,
+.ds-pillar-card:focus-visible {
+  border-color: color-mix(in oklch, var(--brand-emerald) 55%, var(--surface-studio-border));
+  background: var(--surface-studio-elevated);
+}
+
+.ds-pillar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--brand-emerald) 12%, transparent);
+  border: 1px solid color-mix(in oklch, var(--brand-emerald) 32%, transparent);
+  color: var(--brand-emerald);
+}
+
+.ds-pillar-card h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink-paper);
+}
+
+.ds-pillar-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-slate-muted);
+}
+
+.ds-pillar-link {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--brand-emerald);
+}
+
+.ds-home-reel {
+  padding: 2.5rem 0 4rem;
+}
+
+.ds-home-reel-frame {
+  margin-top: 0;
+}
+
+.ds-reel-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}

@@ -1,21 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  ArrowRight,
-  CheckCircle2,
-  ChevronRight,
-  Cpu,
-  Pause,
-  Play,
-} from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ArrowRight, Cpu, Layers, Pause, Play, ShieldCheck } from 'lucide-react';
 import { HeroCorridorMap } from './HeroCorridorMap';
 import {
-  CAPABILITIES,
-  FAQS,
-  GATEWAY_NODES,
-  INSIGHTS,
-  METHODOLOGY_STEPS,
   STOCK_MEDIA,
-  VERTICALS,
   type ComingSoonScenarioId,
   type PageRoute,
 } from '../data/siteContent';
@@ -25,110 +12,39 @@ interface CorridorHomepageProps {
 }
 
 const HERO_PROOF_METRICS = [
-  { value: '< 400 ms', label: 'End-to-end verified reroute SLA' },
-  { value: '0%', label: 'Hallucinated customs or tariff routes' },
-  { value: '2°C to 8°C', label: 'Formal EU GDP cold-chain proof' },
-  { value: '$101.25B', label: 'India–UAE corridor trade (FY 2025–26)' },
+  { value: '< 400 ms', label: 'Verified reroute SLA' },
+  { value: '0%', label: 'Hallucinated customs routes' },
+  { value: '2°C–8°C', label: 'Formal GDP cold-chain proof' },
+  { value: '$101.25B', label: 'India–UAE corridor trade' },
+] as const;
+
+const HOME_PILLARS = [
+  {
+    icon: ShieldCheck,
+    title: 'Formally Verified Compliance',
+    desc: 'Every candidate route is mathematically checked against GCC customs law, India-UAE CEPA 0% tariffs, and cold-chain thermal limits before dispatch.',
+    href: '/capabilities' as PageRoute,
+    linkLabel: 'Capabilities',
+  },
+  {
+    icon: Layers,
+    title: 'Multimodal Sea, Rail & Air',
+    desc: 'Shifts containers from congested ports onto Fujairah or Oman bypasses, bonded rail, and widebody air bridges in one optimization step.',
+    href: '/case-studies' as PageRoute,
+    linkLabel: 'Case Studies',
+  },
+  {
+    icon: Cpu,
+    title: 'Sub-400ms Pipeline SLA',
+    desc: 'Combines async voyage ingestion, graph neural warm-starting, Z3 proving, and ready-to-submit Mirsal 2, ATLP, and Bayan filings.',
+    href: '/pipeline-sla' as PageRoute,
+    linkLabel: 'Pipeline SLA',
+  },
 ] as const;
 
 export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
-  const [activeCapIndex, setActiveCapIndex] = useState(0);
   const [showreelPlaying, setShowreelPlaying] = useState(false);
-  const rootRef = useRef<HTMLDivElement | null>(null);
   const showreelVideoRef = useRef<HTMLVideoElement | null>(null);
-
-  const activeCap = CAPABILITIES[activeCapIndex];
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root || typeof window === 'undefined') return;
-
-    const reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    const syncReducedMotion = (prefersReduced: boolean) => {
-      for (const video of root.querySelectorAll<HTMLVideoElement>(
-        'video[autoplay], video[data-autoplay="true"]'
-      )) {
-        if (prefersReduced) {
-          video.removeAttribute('autoplay');
-          video.pause?.();
-        }
-      }
-    };
-    if (reducedMotionQuery) {
-      syncReducedMotion(reducedMotionQuery.matches);
-    }
-
-    const onMotionChange = (event: MediaQueryListEvent) => syncReducedMotion(event.matches);
-    reducedMotionQuery?.addEventListener?.('change', onMotionChange);
-
-    const supportsLazyMedia =
-      typeof HTMLMediaElement !== 'undefined' &&
-      Object.hasOwn(HTMLMediaElement.prototype, 'loading');
-
-    let observer: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== 'undefined') {
-      const lazyVideos = root.querySelectorAll<HTMLVideoElement>('video[loading="lazy"]');
-      const activateVideo = (media: HTMLVideoElement) => {
-        const wantsAutoplay =
-          media.dataset.autoplay === 'true' && !reducedMotionQuery?.matches;
-        if (!supportsLazyMedia || wantsAutoplay) {
-          if (!supportsLazyMedia) {
-            if (media.dataset.src) {
-              media.src = media.dataset.src;
-              delete media.dataset.src;
-            }
-            for (const srcEl of media.querySelectorAll<HTMLSourceElement>('source[data-src]')) {
-              if (srcEl.dataset.src) {
-                srcEl.src = srcEl.dataset.src;
-                delete srcEl.dataset.src;
-              }
-            }
-          }
-          const targetPreload = media.dataset.preload;
-          media.preload =
-            targetPreload === 'auto' || targetPreload === 'metadata' || targetPreload === ''
-              ? targetPreload
-              : 'metadata';
-          media.load?.();
-        }
-        if (wantsAutoplay) {
-          void media.play?.()?.catch?.(() => {});
-        }
-        observer?.unobserve(media);
-      };
-
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            activateVideo(entry.target as HTMLVideoElement);
-          }
-        },
-        { rootMargin: '200px 0px' }
-      );
-
-      for (const media of lazyVideos) {
-        if (!media.dataset.preload && media.preload && media.preload !== 'none') {
-          media.dataset.preload = media.preload;
-        }
-        media.preload = 'none';
-        const rect = media.getBoundingClientRect?.();
-        const isLaidOut = rect != null && rect.width > 0 && rect.height > 0;
-        const inViewport =
-          isLaidOut && rect.bottom >= -200 && rect.top <= (window.innerHeight || 0) + 200;
-        if (inViewport && media.dataset.autoplay === 'true' && !reducedMotionQuery?.matches) {
-          activateVideo(media);
-        } else {
-          observer.observe(media);
-        }
-      }
-    }
-
-    return () => {
-      reducedMotionQuery?.removeEventListener?.('change', onMotionChange);
-      observer?.disconnect();
-    };
-  }, []);
 
   const handleToggleShowreel = () => {
     const vid = showreelVideoRef.current;
@@ -147,9 +63,9 @@ export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
   };
 
   return (
-    <div ref={rootRef}>
-      {/* Architectural Command Hero with Interactive Gulf Corridor Map */}
-      <section id="top" className="ds-hero ds-hero-stage" aria-label="Corridor Hero">
+    <>
+      {/* 1. Balanced Command Hero */}
+      <section id="top" className="ds-hero ds-hero-stage" aria-label="ParetoLane Hero">
         <div className="ds-container">
           <div className="ds-hero-grid ds-hero-stage-grid">
             <div className="ds-hero-copy">
@@ -157,7 +73,7 @@ export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
                 Sub-second rerouting when chokepoints close.
               </h1>
               <p className="ds-hero-sub">
-                ParetoLane shifts blocked cargo across sea, bonded rail, and air while formally
+                ParetoLane shifts blocked cargo across sea, bonded rail, and air—mathematically
                 proving GCC customs, 0% CEPA tariffs, and 2°C–8°C cold-chain limits before
                 dispatch.
               </p>
@@ -181,12 +97,9 @@ export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
                     onNavigate('/case-studies');
                   }}
                 >
-                  Explore Case Studies
+                  Case Studies
                 </a>
               </div>
-              <p className="ds-hero-corridor-note">
-                India, Oman, UAE, and Europe corridor — private pilot launching soon.
-              </p>
             </div>
 
             <div className="ds-hero-visual">
@@ -194,7 +107,7 @@ export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
             </div>
           </div>
 
-          <div className="ds-hero-proof-strip" aria-label="Verified corridor benchmarks">
+          <div className="ds-hero-proof-strip" aria-label="Corridor benchmarks">
             {HERO_PROOF_METRICS.map((item) => (
               <div key={item.label} className="ds-hero-proof-cell">
                 <strong className="tabular">{item.value}</strong>
@@ -205,339 +118,87 @@ export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
         </div>
       </section>
 
-      {/* Interactive Capabilities Showcase */}
-      <section id="capabilities" className="ds-section ds-deferred-section">
+      {/* 2. Three Crisp Pillars Routing Into Dedicated Pages */}
+      <section className="ds-section ds-home-pillars">
         <div className="ds-container">
-          <div className="ds-section-head-row">
-            <h2 className="ds-section-title">Explore our neuro-symbolic capabilities.</h2>
-            <a
-              href="/capabilities"
-              className="ds-secondary-link"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('/capabilities');
-              }}
-            >
-              Full Capabilities Spec <ArrowRight size={14} aria-hidden="true" />
-            </a>
-          </div>
-
-          <div className="ds-capabilities-grid">
-            <div className="ds-capability-canvas" aria-live="polite">
-              <div className="ds-cap-badge">{activeCap.metric}</div>
-              <h3>
-                {activeCap.num}. {activeCap.title}
-              </h3>
-              <p>{activeCap.summary}</p>
-              <div className="ds-cap-flow">
-                {activeCap.nodes.map((nodeLabel, idx) => (
-                  <div key={nodeLabel} className="ds-cap-node-wrap">
-                    <div className="ds-cap-node">
-                      <Cpu size={14} aria-hidden="true" />
-                      <span>{nodeLabel}</span>
-                    </div>
-                    {idx < activeCap.nodes.length - 1 && (
-                      <span className="ds-cap-link" aria-hidden="true">
-                        →
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div
-              className="ds-capability-list"
-              role="tablist"
-              aria-label="Engine capability selector"
-            >
-              {CAPABILITIES.map((cap, idx) => {
-                const isActive = idx === activeCapIndex;
-                return (
-                  <button
-                    key={cap.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    className={`ds-capability-item ${isActive ? 'active' : ''}`}
-                    onClick={() => setActiveCapIndex(idx)}
-                  >
-                    <span className="ds-cap-num tabular">{cap.num}.</span>
-                    <span className="ds-cap-title">{cap.title}</span>
-                    <ChevronRight size={16} className="ds-cap-arrow" aria-hidden="true" />
-                  </button>
-                );
-              })}
-            </div>
+          <div className="ds-pillars-grid">
+            {HOME_PILLARS.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <a
+                  key={pillar.title}
+                  href={pillar.href}
+                  className="ds-pillar-card"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(pillar.href);
+                  }}
+                >
+                  <span className="ds-pillar-icon">
+                    <Icon size={18} aria-hidden="true" />
+                  </span>
+                  <h2>{pillar.title}</h2>
+                  <p>{pillar.desc}</p>
+                  <span className="ds-pillar-link">
+                    <span>{pillar.linkLabel}</span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </span>
+                </a>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Featured Case Studies + Showreel */}
-      <section id="case-studies" className="ds-section ds-deferred-section">
+      {/* 3. Corridor Showreel & Pilot CTA */}
+      <section className="ds-section ds-home-reel ds-deferred-section">
         <div className="ds-container">
-          <div className="ds-section-head-row">
-            <h2 className="ds-section-title">
-              Resolving high-stakes multimodal disruptions with formal proofs.
-            </h2>
-            <a
-              href="/case-studies"
-              className="ds-secondary-link"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('/case-studies');
-              }}
-            >
-              All Case Studies <ArrowRight size={14} aria-hidden="true" />
-            </a>
-          </div>
-
-          <div className="ds-case-stack">
-            <article className="ds-case-card">
-              <div className="ds-case-media">
-                <video
-                  key={STOCK_MEDIA.maritimeVideo}
-                  muted
-                  loop
-                  playsInline
-                  preload="none"
-                  data-autoplay="true"
-                  width={640}
-                  height={360}
-                  poster={STOCK_MEDIA.posterMaritime}
-                  aria-label="Stock maritime container terminal vessel berthing timelapse"
-                  {...({ loading: 'lazy' } as Record<string, string>)}
-                >
-                  <source src={STOCK_MEDIA.maritimeVideo} type="video/mp4" />
-                </video>
-              </div>
-              <div className="ds-case-body">
-                <span className="ds-case-pill">GDP Biologics: Sea, Rail &amp; Air</span>
-                <h3>Cipla JNPT → Fujairah Bypass → Etihad PharmaLife</h3>
-                <p>
-                  When Strait of Hormuz holding delays combine with active reefer thermal drift, Z3
-                  marks direct maritime routes UNSAT and shifts freight onto East-Coast UAE rail
-                  and widebody cold-chain uplift.
-                </p>
-                <div className="ds-case-metrics tabular">
-                  <span>-436h Transit</span>
-                  <span>7.5 °C Arrival</span>
-                  <span>$1.85M Protected</span>
-                </div>
-                <button
-                  type="button"
-                  className="ds-cta-pill ds-cta-sm"
-                  onClick={() => onNavigate('/contact', 'biologics')}
-                >
-                  <span>Twin scenario · Coming Soon</span>
-                  <ArrowRight size={13} aria-hidden="true" />
-                </button>
-              </div>
-            </article>
-
-            <article className="ds-case-card ds-case-reverse">
-              <div className="ds-case-media">
-                <video
-                  key={STOCK_MEDIA.railVideo}
-                  muted
-                  loop
-                  playsInline
-                  preload="none"
-                  data-autoplay="true"
-                  width={640}
-                  height={360}
-                  poster={STOCK_MEDIA.posterRail}
-                  aria-label="Stock intermodal freight train corridor footage"
-                  {...({ loading: 'lazy' } as Record<string, string>)}
-                >
-                  <source src={STOCK_MEDIA.railVideo} type="video/mp4" />
-                </video>
-              </div>
-              <div className="ds-case-body">
-                <span className="ds-case-pill">EV Drivetrains: UAE-India CEPA</span>
-                <h3>KIZAD Bonded Rail &amp; 46% Origin Value-Add Proof</h3>
-                <p>
-                  Validates strict 0% bilateral CEPA tariff eligibility across transshipment hops
-                  while disqualifying unbonded spot trucking that would forfeit customs seals.
-                </p>
-                <div className="ds-case-metrics tabular">
-                  <span>0% CEPA Duty</span>
-                  <span>100% Sealed e-TIR</span>
-                  <span>SAT Verified</span>
-                </div>
-                <button
-                  type="button"
-                  className="ds-cta-pill ds-cta-sm"
-                  onClick={() => onNavigate('/contact', 'ev')}
-                >
-                  <span>Twin scenario · Coming Soon</span>
-                  <ArrowRight size={13} aria-hidden="true" />
-                </button>
-              </div>
-            </article>
-          </div>
-
-          <div className="ds-showreel-frame">
+          <div className="ds-showreel-frame ds-home-reel-frame">
             <video
-              key={STOCK_MEDIA.showreelVideo}
               ref={showreelVideoRef}
               muted
               loop
               playsInline
-              preload="none"
-              data-autoplay="true"
+              preload="metadata"
               width={1280}
               height={540}
               poster={STOCK_MEDIA.posterShowreel}
               onPlay={() => setShowreelPlaying(true)}
               onPause={() => setShowreelPlaying(false)}
-              aria-label="Stock container port and freight rail operations showreel"
-              {...({ loading: 'lazy' } as Record<string, string>)}
+              aria-label="Corridor maritime and intermodal freight operations showreel"
             >
               <source src={STOCK_MEDIA.showreelVideo} type="video/mp4" />
             </video>
             <div className="ds-showreel-bar">
-              <span>Corridor Operations: Maritime &amp; Intermodal Flow</span>
-              <button
-                type="button"
-                className="ds-play-btn"
-                onClick={handleToggleShowreel}
-                aria-label={
-                  showreelPlaying
-                    ? 'Pause corridor stock showreel'
-                    : 'Play corridor stock showreel'
-                }
-              >
-                {showreelPlaying ? <Pause size={15} /> : <Play size={15} />}
-                <span>{showreelPlaying ? 'Pause' : 'Play Reel'}</span>
-              </button>
+              <span>India, Oman, UAE &amp; Europe Corridor · Private Pilot Onboarding</span>
+              <div className="ds-reel-actions">
+                <button
+                  type="button"
+                  className="ds-play-btn"
+                  onClick={handleToggleShowreel}
+                  aria-label={
+                    showreelPlaying ? 'Pause corridor showreel' : 'Play corridor showreel'
+                  }
+                >
+                  {showreelPlaying ? <Pause size={15} /> : <Play size={15} />}
+                  <span>{showreelPlaying ? 'Pause' : 'Play Reel'}</span>
+                </button>
+                <a
+                  href="/contact"
+                  className="ds-cta-pill ds-cta-sm"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/contact', null);
+                  }}
+                >
+                  <span>Contact Us</span>
+                  <ArrowRight size={13} aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
         </div>
       </section>
-
-      {/* 6-Step Methodology & Active Gateways */}
-      <section id="methodology" className="ds-section ds-deferred-section">
-        <div className="ds-container">
-          <div className="ds-section-head-row">
-            <h2 className="ds-section-title">Inside our deterministic verification pipeline.</h2>
-            <a
-              href="/pipeline-sla"
-              className="ds-secondary-link"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('/pipeline-sla');
-              }}
-            >
-              View Pipeline SLA <ArrowRight size={14} aria-hidden="true" />
-            </a>
-          </div>
-
-          <div className="ds-method-table">
-            {METHODOLOGY_STEPS.map((step) => (
-              <div key={step.num} className="ds-method-row">
-                <span className="ds-method-num tabular">{step.num}.</span>
-                <div className="ds-method-name">
-                  <strong>{step.title}</strong>
-                  <span className="tabular">{step.timing}</span>
-                </div>
-                <p className="ds-method-desc">{step.detail}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="ds-gateway-grid" aria-label="Corridor gateways and customs zones">
-            {GATEWAY_NODES.map((g) => (
-              <div key={g.code} className="ds-gateway-cell">
-                <span className="ds-gateway-code mono">{g.code}</span>
-                <strong>{g.name}</strong>
-                <span className="ds-gateway-zone mono">{g.zone}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Corridor Verticals & Briefs */}
-      <section id="insights" className="ds-section ds-deferred-section">
-        <div className="ds-container">
-          <h2 className="ds-section-title">Freight resilience across the Gulf corridor.</h2>
-
-          <div className="ds-verticals-grid">
-            {VERTICALS.map((v) => (
-              <div key={v.num} className="ds-vertical-card">
-                <div className="ds-vertical-top">
-                  <span className="ds-vertical-pill tabular">{v.num}</span>
-                  <span className="ds-vertical-tag">{v.tag}</span>
-                </div>
-                <h3>{v.title}</h3>
-                <p>{v.desc}</p>
-                <div className="ds-vertical-metric">
-                  <CheckCircle2 size={14} aria-hidden="true" />
-                  <span>{v.metric}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="ds-section-head-row ds-sub-section-title">
-            <h2 className="ds-section-title">Research and Corridor Briefs</h2>
-            <a
-              href="/briefs"
-              className="ds-secondary-link"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('/briefs');
-              }}
-            >
-              Read Full Briefs <ArrowRight size={14} aria-hidden="true" />
-            </a>
-          </div>
-          <div className="ds-insights-grid">
-            {INSIGHTS.map((post) => (
-              <a
-                key={post.id}
-                href="/briefs"
-                className="ds-insight-card ds-insight-link"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('/briefs');
-                }}
-              >
-                <img
-                  src={post.img}
-                  alt={post.alt}
-                  width={400}
-                  height={225}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div className="ds-insight-meta">
-                  <span>{post.category}</span>
-                  <span>{post.date}</span>
-                </div>
-                <h3>{post.title}</h3>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Platform Architecture FAQ */}
-      <section className="ds-section ds-deferred-section">
-        <div className="ds-container">
-          <h2 className="ds-section-title">Platform Architecture &amp; Operations</h2>
-
-          <div className="ds-faq-list">
-            {FAQS.map((item) => (
-              <details key={item.q} className="ds-faq-item">
-                <summary>{item.q}</summary>
-                <div className="ds-faq-answer">{item.a}</div>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-    </div>
+    </>
   );
 }
