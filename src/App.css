@@ -5239,3 +5239,204 @@ dialog.customs-dialog::backdrop {
       );
   }
 }
+
+
+/* ==========================================================================
+   Soothing Hover Inspection for Hero Ports & Routes
+   ========================================================================== */
+
+.hero-fullbleed-map {
+  pointer-events: auto;
+}
+
+.ds-hero-fullbleed-inner {
+  pointer-events: none;
+}
+
+.ds-hero-fullbleed-copy,
+.ds-hero-proof-strip {
+  pointer-events: auto;
+}
+
+.hero-route-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 22;
+  stroke-linecap: round;
+  cursor: pointer;
+}
+
+.hero-port-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.hero-interactive-route,
+.hero-interactive-port {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-interactive-route.is-dimmed,
+.hero-interactive-port.is-dimmed {
+  opacity: 0.34;
+}
+
+.hero-interactive-route.is-focused,
+.hero-interactive-port.is-focused {
+  opacity: 1;
+}
+
+.hero-interactive-route.is-focused .hero-route-glow,
+.hero-interactive-route.is-focused .hero-route-land-glow,
+.hero-interactive-route.is-focused .hero-route-air-glow {
+  opacity: 0.58;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-interactive-port:focus-visible circle:not(.hero-port-hit) {
+  stroke: var(--ink-paper);
+  stroke-width: 2.2;
+}
+
+/* Slow, soothing reveal card anchored cleanly above the bottom-right proof strip */
+.ds-hero-hover-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.hero-hover-card {
+  position: absolute;
+  inset-block-end: calc(100% + 0.7rem);
+  inset-inline-end: 0;
+  width: min(390px, calc(100vw - 3rem));
+  padding: 1.05rem 1.2rem;
+  border-radius: 12px;
+  border: 1px solid var(--surface-studio-border);
+  background: oklch(13% 0.034 258 / 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 22px 48px oklch(6% 0.02 258 / 0.52);
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  pointer-events: none;
+  opacity: 1;
+  translate: 0 0;
+  filter: blur(0);
+  transition:
+    display 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Separate declaration so older browsers keep the rest of transition */
+  transition-behavior: allow-discrete;
+}
+
+.hero-hover-card.tone-sat {
+  border-color: color-mix(in oklch, var(--brand-emerald) 45%, var(--surface-studio-border));
+}
+
+.hero-hover-card.tone-amber {
+  border-color: color-mix(in oklch, var(--brand-amber) 45%, var(--surface-studio-border));
+}
+
+.hero-hover-card.tone-unsat {
+  border-color: color-mix(in oklch, var(--danger-vivid) 52%, var(--surface-studio-border));
+}
+
+@starting-style {
+  .hero-hover-card {
+    opacity: 0;
+    translate: 0 12px;
+    filter: blur(4px);
+  }
+}
+
+.hero-hover-card:where([hidden], [data-closing]) {
+  opacity: 0;
+  translate: 0 10px;
+  filter: blur(4px);
+}
+
+.hero-hover-card[hidden] {
+  display: none;
+}
+
+.hero-hover-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.hero-hover-kind {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-slate-muted);
+}
+
+.hero-hover-status {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.hero-hover-status.tone-sat {
+  color: var(--brand-emerald);
+}
+
+.hero-hover-status.tone-amber {
+  color: var(--brand-amber);
+}
+
+.hero-hover-status.tone-unsat {
+  color: var(--danger-soft);
+}
+
+.hero-hover-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink-paper);
+  line-height: 1.3;
+}
+
+.hero-hover-summary {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink-ice);
+}
+
+.hero-hover-meta {
+  font-size: 0.74rem;
+  color: var(--ink-slate-muted);
+  padding-top: 0.32rem;
+  margin-top: 0.15rem;
+  border-top: 1px solid var(--surface-studio-border-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-interactive-route,
+  .hero-interactive-port,
+  .hero-hover-card {
+    translate: none;
+    filter: none;
+    transition-duration: 0.12s;
+  }
+
+  @starting-style {
+    .hero-hover-card {
+      translate: none;
+      filter: none;
+    }
+  }
+
+  .hero-hover-card:where([hidden], [data-closing]) {
+    translate: none;
+    filter: none;
+  }
+}

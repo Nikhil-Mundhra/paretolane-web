@@ -1,11 +1,32 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Cpu, Layers, Pause, Play, ShieldCheck } from 'lucide-react';
-import { HeroCorridorMap } from './HeroCorridorMap';
+import { HeroCorridorMap, type MapHoverDetail } from './HeroCorridorMap';
 import {
   STOCK_MEDIA,
   type ComingSoonScenarioId,
   type PageRoute,
 } from '../data/siteContent';
+
+let cachedDisplayTransitionSupport: boolean | undefined;
+function canTransitionDisplay(): boolean {
+  if (cachedDisplayTransitionSupport !== undefined) return cachedDisplayTransitionSupport;
+  if (
+    typeof window === 'undefined' ||
+    !window.CSS?.supports?.('transition-behavior', 'allow-discrete') ||
+    !document.body
+  ) {
+    cachedDisplayTransitionSupport = false;
+    return false;
+  }
+  const probe = document.createElement('div');
+  probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+  document.body.appendChild(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = 'none';
+  cachedDisplayTransitionSupport = getComputedStyle(probe).display === 'block';
+  probe.remove();
+  return cachedDisplayTransitionSupport;
+}
 
 interface CorridorHomepageProps {
   onNavigate: (route: PageRoute, scenario?: ComingSoonScenarioId | null) => void;
@@ -45,7 +66,53 @@ const HOME_PILLARS = [
 export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
   const [showreelPlaying, setShowreelPlaying] = useState(false);
   const [mapCaption, setMapCaption] = useState('Hormuz Bypass · Sea → Rail → Air · Z3 SAT · 184 ms');
+  const [hoverDetail, setHoverDetail] = useState<MapHoverDetail | null>(null);
+  const [lastDetail, setLastDetail] = useState<MapHoverDetail | null>(null);
+  const [cardHidden, setCardHidden] = useState(true);
+  const [cardClosing, setCardClosing] = useState(false);
+  const [dismissHoverTick, setDismissHoverTick] = useState(0);
+  const hoverCardRef = useRef<HTMLDivElement | null>(null);
   const showreelVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  const handlePriorityTextEnter = useCallback(() => {
+    setDismissHoverTick((n) => n + 1);
+  }, []);
+
+  const handleHoverDetailChange = useCallback((detail: MapHoverDetail | null) => {
+    setHoverDetail(detail);
+    if (detail) {
+      setLastDetail(detail);
+      setCardClosing(false);
+      setCardHidden(false);
+    }
+  }, []);
+
+  // Discrete display exit fallback for browsers (e.g. Firefox) where display transitions don't defer
+  useEffect(() => {
+    if (hoverDetail !== null) return;
+    const el = hoverCardRef.current;
+    if (!el || cardHidden) return;
+
+    if (canTransitionDisplay()) {
+      setCardHidden(true);
+      return;
+    }
+
+    let cancelled = false;
+    setCardClosing(true);
+    const timer = window.setTimeout(() => {
+      if (!cancelled) {
+        setCardClosing(false);
+        setCardHidden(true);
+      }
+    }, 580);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [hoverDetail, cardHidden]);
+
+  const activeHoverCard = hoverDetail ?? lastDetail;
 
   const handleToggleShowreel = () => {
     const vid = showreelVideoRef.current;
@@ -67,11 +134,18 @@ export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
     <>
       {/* 1. Full-Bleed Atmospheric Corridor Hero */}
       <section id="top" className="ds-hero ds-hero-fullbleed" aria-label="ParetoLane Hero">
-        <HeroCorridorMap onCaptionChange={setMapCaption} />
+        <HeroCorridorMap
+          onCaptionChange={setMapCaption}
+          onHoverDetailChange={handleHoverDetailChange}
+          dismissHoverTick={dismissHoverTick}
+        />
         <div className="hero-fullbleed-scrim" aria-hidden="true" />
 
         <div className="ds-container ds-hero-fullbleed-inner">
-          <div className="ds-hero-copy ds-hero-fullbleed-copy">
+          <div
+            className="ds-hero-copy ds-hero-fullbleed-copy"
+            onPointerEnter={handlePriorityTextEnter}
+          >
             <h1 className="ds-hero-h1 ds-hero-stage-h1">
               Sub-second rerouting when chokepoints close.
             </h1>
@@ -105,10 +179,37 @@ export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
           </div>
 
           <div className="ds-hero-bottom-dock">
-            <div className="ds-hero-live-caption mono" aria-live="polite">
-              {mapCaption}
+            <div className="ds-hero-hover-slot">
+              <div
+                ref={hoverCardRef}
+                className={`hero-hover-card ${activeHoverCard ? `tone-${activeHoverCard.status}` : ''}`}
+                hidden={cardHidden}
+                data-closing={cardClosing ? '' : undefined}
+                aria-live="polite"
+              >
+                {activeHoverCard && (
+                  <>
+                    <div className="hero-hover-card-top">
+                      <span className="hero-hover-kind">{activeHoverCard.kind}</span>
+                      <span className={`hero-hover-status tone-${activeHoverCard.status}`}>
+                        {activeHoverCard.statusLabel}
+                      </span>
+                    </div>
+                    <strong className="hero-hover-title">{activeHoverCard.title}</strong>
+                    <p className="hero-hover-summary">{activeHoverCard.summary}</p>
+                    <span className="hero-hover-meta mono">{activeHoverCard.meta}</span>
+                  </>
+                )}
+              </div>
+              <div className="ds-hero-live-caption mono" aria-live="polite">
+                {mapCaption} · Hover ports or routes to inspect
+              </div>
             </div>
-            <div className="ds-hero-proof-strip" aria-label="Corridor benchmarks">
+            <div
+              className="ds-hero-proof-strip"
+              aria-label="Corridor benchmarks"
+              onPointerEnter={handlePriorityTextEnter}
+            >
               {HERO_PROOF_METRICS.map((item) => (
                 <div key={item.label} className="ds-hero-proof-cell">
                   <strong className="tabular">{item.value}</strong>

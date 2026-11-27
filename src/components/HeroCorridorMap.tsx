@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import landCountriesRaw from '../data/corridorLandData.json';
 
 interface CountryPolygon {
@@ -68,13 +68,111 @@ const PORTS = {
   EU_EXIT: { lon: 50.8, lat: 34.4 },
 } as const;
 
+export interface MapHoverDetail {
+  id: string;
+  kind: 'Port' | 'Route' | 'Chokepoint';
+  status: 'sat' | 'unsat' | 'amber';
+  statusLabel: string;
+  title: string;
+  summary: string;
+  meta: string;
+}
+
 interface CorridorScene {
   id: 'hormuz' | 'oman';
   caption: string;
   seaPoints: readonly [number, number][];
   landPoints: readonly [number, number][];
   hasAirBridge: boolean;
+  seaDetail: MapHoverDetail;
+  landDetail: MapHoverDetail;
 }
+
+const BLOCKED_ROUTE_DETAIL: MapHoverDetail = {
+  id: 'route-blocked',
+  kind: 'Route',
+  status: 'unsat',
+  statusLabel: 'Z3 UNSAT',
+  title: 'Direct Strait of Hormuz Sea Loop',
+  summary: '10-day maritime queue and 11.4°C thermal drift breach 2°C–8°C GDP limits.',
+  meta: 'INNSA → AEJEA · Disqualified before dispatch',
+};
+
+const AIR_ROUTE_DETAIL: MapHoverDetail = {
+  id: 'route-air',
+  kind: 'Route',
+  status: 'amber',
+  statusLabel: 'Z3 SAT · Air Bridge',
+  title: 'Etihad PharmaLife Uplift (AEAUH → EUFRA)',
+  summary: '6.5h widebody cold-chain transfer arriving at 7.5°C (-436h vs. blocked sea).',
+  meta: 'IATA ONE Record / e-AWB · EU ICS2 Release 3 PLACI',
+};
+
+const PORT_DETAILS: Record<string, MapHoverDetail> = {
+  'port-hormuz': {
+    id: 'port-hormuz',
+    kind: 'Chokepoint',
+    status: 'unsat',
+    statusLabel: 'Active Disruption',
+    title: 'Strait of Hormuz Chokepoint',
+    summary: 'Carries 25% of global seaborne oil; 2026 closure cut daily ship transits by 97%.',
+    meta: 'Triggers sub-400 ms multimodal diversion automatically',
+  },
+  'port-innsa': {
+    id: 'port-innsa',
+    kind: 'Port',
+    status: 'sat',
+    statusLabel: 'Origin Gateway',
+    title: 'INNSA · Nhava Sheva (JNPT, Mumbai)',
+    summary: '8.17M TEU (FY 2025–26) and #1 global origin for temperature-controlled pharma.',
+    meta: 'Async BoL & CEPA origin schema locked on vessel departure',
+  },
+  'port-aefjr': {
+    id: 'port-aefjr',
+    kind: 'Port',
+    status: 'sat',
+    statusLabel: 'Hormuz Bypass',
+    title: 'AEFJR · Port of Fujairah',
+    summary: 'UAE East Coast deepwater terminal outside the Strait of Hormuz with rail link.',
+    meta: 'Direct Etihad Rail transfer to Khalifa Port and Abu Dhabi air hubs',
+  },
+  'port-aeauh': {
+    id: 'port-aeauh',
+    kind: 'Port',
+    status: 'amber',
+    statusLabel: 'Air-Sea Bridge',
+    title: 'AEAUH · Zayed Int’l Airport (Etihad Cargo)',
+    summary: 'Active 2°C–8°C PharmaLife tarmac custody verified with linearized Haynes MKT.',
+    meta: 'Envirotainer RKN/RAP battery & tarmac dwell proven in Z3',
+  },
+  'port-eufra': {
+    id: 'port-eufra',
+    kind: 'Port',
+    status: 'amber',
+    statusLabel: 'EU Destination',
+    title: 'EUFRA · Frankfurt Distribution Hub',
+    summary: 'Final EU GDP cold-chain release protecting $1.85M biologics consignments.',
+    meta: 'EU ICS2 Release 3 pre-loading & pre-arrival ENS validated',
+  },
+  'port-omsoh': {
+    id: 'port-omsoh',
+    kind: 'Port',
+    status: 'sat',
+    statusLabel: 'Oman Bypass',
+    title: 'OMSOH · Sohar Port & Freezone',
+    summary: 'Gulf of Oman discharge valve outside Hormuz (+40% YoY volume in H1 2026).',
+    meta: 'Oman Royal Customs Bayan + GPS e-seal gate exit in < 10 min',
+  },
+  'port-aekhl': {
+    id: 'port-aekhl',
+    kind: 'Port',
+    status: 'sat',
+    statusLabel: 'AD Ports Hub',
+    title: 'AEKHL · Khalifa Port (KIZAD)',
+    summary: '6.6M TEU deepwater hub integrated with Maqta Gateway ATLP clearance.',
+    meta: 'Preserves 0% India–UAE CEPA duty across Oman overland transit',
+  },
+};
 
 const SCENES: readonly CorridorScene[] = [
   {
@@ -92,6 +190,24 @@ const SCENES: readonly CorridorScene[] = [
       [54.6511, 24.433],
     ],
     hasAirBridge: true,
+    seaDetail: {
+      id: 'route-sea',
+      kind: 'Route',
+      status: 'sat',
+      statusLabel: 'Z3 SAT · Sea Leg',
+      title: 'Arabian Sea Bypass (INNSA → AEFJR)',
+      summary: '80h active reefer voyage bypassing Strait of Hormuz anchorage queues.',
+      meta: 'Continuous customs seal · India–UAE CEPA 0% tariff intact',
+    },
+    landDetail: {
+      id: 'route-land',
+      kind: 'Route',
+      status: 'amber',
+      statusLabel: 'Z3 SAT · Bonded Rail',
+      title: 'Etihad Rail Cold-Chain Shuttle (AEFJR → AEAUH)',
+      summary: '4.5h bonded overland link connecting Fujairah port directly to Abu Dhabi air uplift.',
+      meta: 'Dubai Trade Mirsal 2 · Maqta Gateway ATLP payloads ready',
+    },
   },
   {
     id: 'oman',
@@ -108,6 +224,24 @@ const SCENES: readonly CorridorScene[] = [
       [54.6775, 24.8058],
     ],
     hasAirBridge: false,
+    seaDetail: {
+      id: 'route-sea',
+      kind: 'Route',
+      status: 'sat',
+      statusLabel: 'Z3 SAT · Sea Leg',
+      title: 'Gulf of Oman Feeder (INNSA → OMSOH)',
+      summary: '78h direct sea transit avoiding Hormuz surcharges and berth demurrage.',
+      meta: 'Pre-cleared Oman Royal Customs Bayan transit manifest',
+    },
+    landDetail: {
+      id: 'route-land',
+      kind: 'Route',
+      status: 'amber',
+      statusLabel: 'Z3 SAT · Green Lane',
+      title: 'Al Wajajah Sealed e-TIR Corridor (OMSOH → AEKHL)',
+      summary: '3h GPS-sealed bonded truck crossing preserving 46% Indian origin CEPA 0% duty.',
+      meta: 'UNECE e-TIR Annex 11 · Certificate of Non-Manipulation locked',
+    },
   },
 ] as const;
 
@@ -122,16 +256,41 @@ const BLOCKED_HORMUZ_POINTS: readonly [number, number][] = [
 const GRATICULE_LONS = [30, 36, 42, 48, 54, 60, 66, 72, 78] as const;
 const GRATICULE_LATS = [12, 16, 20, 24, 28, 32] as const;
 
-export function HeroCorridorMap({ onCaptionChange }: { onCaptionChange?: (caption: string) => void }) {
+interface HeroCorridorMapProps {
+  onCaptionChange?: (caption: string) => void;
+  onHoverDetailChange?: (detail: MapHoverDetail | null) => void;
+  dismissHoverTick?: number;
+}
+
+export function HeroCorridorMap({
+  onCaptionChange,
+  onHoverDetailChange,
+  dismissHoverTick = 0,
+}: HeroCorridorMapProps) {
   const [idx, setIdx] = useState(0);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const leaveTimerRef = useRef<number | null>(null);
   const scene = SCENES[idx];
+
+  // Immediately yield hover state when pointer moves onto higher-priority text/CTA layers
+  useEffect(() => {
+    if (dismissHoverTick === 0) return;
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+    setHoveredId(null);
+    onHoverDetailChange?.(null);
+  }, [dismissHoverTick, onHoverDetailChange]);
 
   useEffect(() => {
     onCaptionChange?.(scene.caption);
   }, [scene.caption, onCaptionChange]);
 
+  // Pause auto-cycling smoothly while user inspects a port or route
   useEffect(() => {
     if (
+      hoveredId !== null ||
       typeof window === 'undefined' ||
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     ) {
@@ -141,7 +300,35 @@ export function HeroCorridorMap({ onCaptionChange }: { onCaptionChange?: (captio
       setIdx((prev) => (prev + 1) % SCENES.length);
     }, 5500);
     return () => window.clearInterval(id);
+  }, [hoveredId]);
+
+  useEffect(() => {
+    return () => {
+      if (leaveTimerRef.current !== null) {
+        window.clearTimeout(leaveTimerRef.current);
+      }
+    };
   }, []);
+
+  const enterDetail = (detail: MapHoverDetail) => {
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+      leaveTimerRef.current = null;
+    }
+    setHoveredId(detail.id);
+    onHoverDetailChange?.(detail);
+  };
+
+  const scheduleLeave = () => {
+    if (leaveTimerRef.current !== null) {
+      window.clearTimeout(leaveTimerRef.current);
+    }
+    leaveTimerRef.current = window.setTimeout(() => {
+      setHoveredId(null);
+      onHoverDetailChange?.(null);
+      leaveTimerRef.current = null;
+    }, 180);
+  };
 
   const countryPaths = useMemo(
     () =>
@@ -180,12 +367,19 @@ export function HeroCorridorMap({ onCaptionChange }: { onCaptionChange?: (captio
 
   const isOman = scene.id === 'oman';
 
+  const getDimClass = (id: string) => {
+    if (!hoveredId) return '';
+    return hoveredId === id ? 'is-focused' : 'is-dimmed';
+  };
+
   return (
-    <div className="hero-fullbleed-map" aria-hidden="true">
+    <div className={`hero-fullbleed-map ${hoveredId ? 'has-hover' : ''}`}>
       <svg
         viewBox={`0 0 ${MAP_W} ${MAP_H}`}
         preserveAspectRatio="xMaxYMid slice"
         className="hero-fullbleed-svg"
+        role="img"
+        aria-label="Interactive Gulf corridor map. Hover over ports or routes to inspect compliance and transit details."
       >
         <defs>
           <radialGradient id="heroFullOcean" cx="68%" cy="46%" r="62%">
@@ -216,7 +410,7 @@ export function HeroCorridorMap({ onCaptionChange }: { onCaptionChange?: (captio
 
         <rect x="0" y="0" width={MAP_W} height={MAP_H} fill="url(#heroFullOcean)" />
 
-        <g className="hero-map-graticule">
+        <g className="hero-map-graticule" aria-hidden="true">
           {GRATICULE_LONS.map((lon) => {
             const [x] = project(lon, 23);
             return <line key={`lon-${lon}`} x1={x} y1={0} x2={x} y2={MAP_H} />;
@@ -227,14 +421,13 @@ export function HeroCorridorMap({ onCaptionChange }: { onCaptionChange?: (captio
           })}
         </g>
 
-        <g className="hero-map-land">
+        <g className="hero-map-land" aria-hidden="true">
           {countryPaths.map((c) => (
             <path key={c.name} d={c.d} className={c.gulf ? 'hero-land-gulf' : 'hero-land-base'} />
           ))}
         </g>
 
-        {/* Subtle sea labels */}
-        <g className="hero-map-water-labels">
+        <g className="hero-map-water-labels" aria-hidden="true">
           <text x={1115} y={448}>
             ARABIAN SEA
           </text>
@@ -246,101 +439,231 @@ export function HeroCorridorMap({ onCaptionChange }: { onCaptionChange?: (captio
           </text>
         </g>
 
-        {/* Blocked Strait of Hormuz maritime route */}
-        <path d={blockedPath} className="hero-route-blocked" />
+        {/* 1. Blocked Strait of Hormuz maritime route */}
+        <g
+          className={`hero-interactive-route ${getDimClass('route-blocked')}`}
+          tabIndex={0}
+          role="button"
+          aria-label={BLOCKED_ROUTE_DETAIL.title}
+          onMouseEnter={() => enterDetail(BLOCKED_ROUTE_DETAIL)}
+          onMouseLeave={scheduleLeave}
+          onFocus={() => enterDetail(BLOCKED_ROUTE_DETAIL)}
+          onBlur={scheduleLeave}
+        >
+          <path d={blockedPath} className="hero-route-blocked" />
+          <path d={blockedPath} className="hero-route-hit" />
+        </g>
 
-        {/* Verified sea leg */}
-        <path d={seaPath} className="hero-route-glow" filter="url(#routeGlow)" />
-        <path d={seaPath} className="hero-route-verified" />
-        <path d={seaPath} className="hero-route-flow" />
+        {/* 2. Verified Sea Leg */}
+        <g
+          className={`hero-interactive-route ${getDimClass('route-sea')}`}
+          tabIndex={0}
+          role="button"
+          aria-label={scene.seaDetail.title}
+          onMouseEnter={() => enterDetail(scene.seaDetail)}
+          onMouseLeave={scheduleLeave}
+          onFocus={() => enterDetail(scene.seaDetail)}
+          onBlur={scheduleLeave}
+        >
+          <path d={seaPath} className="hero-route-glow" filter="url(#routeGlow)" />
+          <path d={seaPath} className="hero-route-verified" />
+          <path d={seaPath} className="hero-route-flow" />
+          <path d={seaPath} className="hero-route-hit" />
+        </g>
 
-        {/* Bonded overland rail / e-TIR bridge */}
-        <path d={landPath} className="hero-route-land-glow" filter="url(#routeGlow)" />
-        <path d={landPath} className="hero-route-land" />
+        {/* 3. Bonded Overland Rail / e-TIR Leg */}
+        <g
+          className={`hero-interactive-route ${getDimClass('route-land')}`}
+          tabIndex={0}
+          role="button"
+          aria-label={scene.landDetail.title}
+          onMouseEnter={() => enterDetail(scene.landDetail)}
+          onMouseLeave={scheduleLeave}
+          onFocus={() => enterDetail(scene.landDetail)}
+          onBlur={scheduleLeave}
+        >
+          <path d={landPath} className="hero-route-land-glow" filter="url(#routeGlow)" />
+          <path d={landPath} className="hero-route-land" />
+          <path d={landPath} className="hero-route-hit" />
+        </g>
 
-        {/* Widebody Air Bridge toward Frankfurt */}
+        {/* 4. Widebody Air Bridge toward Frankfurt */}
         {scene.hasAirBridge && (
           <>
-            <path d={airPath} className="hero-route-air-glow" filter="url(#routeGlow)" />
-            <path d={airPath} className="hero-route-air" />
-            <path d={airPath} className="hero-route-air-flow" />
-            <g transform={`translate(${pEu[0]}, ${pEu[1]})`}>
-              <circle r={4.5} className="hero-dot-air" />
+            <g
+              className={`hero-interactive-route ${getDimClass('route-air')}`}
+              tabIndex={0}
+              role="button"
+              aria-label={AIR_ROUTE_DETAIL.title}
+              onMouseEnter={() => enterDetail(AIR_ROUTE_DETAIL)}
+              onMouseLeave={scheduleLeave}
+              onFocus={() => enterDetail(AIR_ROUTE_DETAIL)}
+              onBlur={scheduleLeave}
+            >
+              <path d={airPath} className="hero-route-air-glow" filter="url(#routeGlow)" />
+              <path d={airPath} className="hero-route-air" />
+              <path d={airPath} className="hero-route-air-flow" />
+              <path d={airPath} className="hero-route-hit" />
             </g>
-            <text x={pEu[0] + 14} y={pEu[1] + 4} className="hero-minimal-label hero-callout-amber">
-              Frankfurt Air Bridge
-            </text>
+
+            <g
+              className={`hero-interactive-port ${getDimClass('port-eufra')}`}
+              tabIndex={0}
+              role="button"
+              aria-label={PORT_DETAILS['port-eufra'].title}
+              onMouseEnter={() => enterDetail(PORT_DETAILS['port-eufra'])}
+              onMouseLeave={scheduleLeave}
+              onFocus={() => enterDetail(PORT_DETAILS['port-eufra'])}
+              onBlur={scheduleLeave}
+            >
+              <circle cx={pEu[0]} cy={pEu[1]} r={22} className="hero-port-hit" />
+              <circle cx={pEu[0]} cy={pEu[1]} r={4.5} className="hero-dot-air" />
+              <text x={pEu[0] + 14} y={pEu[1] + 4} className="hero-minimal-label hero-callout-amber">
+                Frankfurt Air Bridge
+              </text>
+            </g>
           </>
         )}
 
         {/* Strait of Hormuz hazard beacon */}
-        <g transform={`translate(${pHormuz[0]}, ${pHormuz[1]})`}>
-          <circle r={24} className="hero-hazard-ring-outer" />
-          <circle r={12} className="hero-hazard-ring-inner" />
-          <circle r={4.5} className="hero-hazard-core" />
+        <g
+          className={`hero-interactive-port ${getDimClass('port-hormuz')}`}
+          tabIndex={0}
+          role="button"
+          aria-label={PORT_DETAILS['port-hormuz'].title}
+          onMouseEnter={() => enterDetail(PORT_DETAILS['port-hormuz'])}
+          onMouseLeave={scheduleLeave}
+          onFocus={() => enterDetail(PORT_DETAILS['port-hormuz'])}
+          onBlur={scheduleLeave}
+        >
+          <circle cx={pHormuz[0]} cy={pHormuz[1]} r={26} className="hero-port-hit" />
+          <g transform={`translate(${pHormuz[0]}, ${pHormuz[1]})`}>
+            <circle r={24} className="hero-hazard-ring-outer" />
+            <circle r={12} className="hero-hazard-ring-inner" />
+            <circle r={4.5} className="hero-hazard-core" />
+          </g>
+          <text x={pHormuz[0] + 22} y={pHormuz[1] - 12} className="hero-minimal-label-danger">
+            Strait of Hormuz · Blocked
+          </text>
         </g>
-        <text x={pHormuz[0] + 22} y={pHormuz[1] - 12} className="hero-minimal-label-danger">
-          Strait of Hormuz · Blocked
-        </text>
 
         {/* Origin: Nhava Sheva */}
-        <g transform={`translate(${pInnsa[0]}, ${pInnsa[1]})`}>
-          <circle r={9} className="hero-dot-halo" />
-          <circle r={5} className="hero-dot-emerald" />
+        <g
+          className={`hero-interactive-port ${getDimClass('port-innsa')}`}
+          tabIndex={0}
+          role="button"
+          aria-label={PORT_DETAILS['port-innsa'].title}
+          onMouseEnter={() => enterDetail(PORT_DETAILS['port-innsa'])}
+          onMouseLeave={scheduleLeave}
+          onFocus={() => enterDetail(PORT_DETAILS['port-innsa'])}
+          onBlur={scheduleLeave}
+        >
+          <circle cx={pInnsa[0]} cy={pInnsa[1]} r={26} className="hero-port-hit" />
+          <g transform={`translate(${pInnsa[0]}, ${pInnsa[1]})`}>
+            <circle r={9} className="hero-dot-halo" />
+            <circle r={5} className="hero-dot-emerald" />
+          </g>
+          <text x={pInnsa[0] + 2} y={pInnsa[1] - 18} textAnchor="middle" className="hero-minimal-label">
+            Nhava Sheva
+          </text>
         </g>
-        <text x={pInnsa[0] + 2} y={pInnsa[1] - 18} textAnchor="middle" className="hero-minimal-label">
-          Nhava Sheva
-        </text>
 
         {/* Active corridor waypoints */}
         {!isOman ? (
           <>
-            <g transform={`translate(${pAefjr[0]}, ${pAefjr[1]})`}>
-              <circle r={8.5} className="hero-dot-halo" />
-              <circle r={4.6} className="hero-dot-emerald" />
-            </g>
-            <text x={pAefjr[0] + 16} y={pAefjr[1] + 4} className="hero-minimal-label">
-              Fujairah
-            </text>
-
-            <g transform={`translate(${pAeauh[0]}, ${pAeauh[1]})`}>
-              <circle r={8.5} className="hero-dot-halo-amber" />
-              <circle r={4.6} className="hero-dot-air" />
-            </g>
-            <text
-              x={pAeauh[0] - 4}
-              y={pAeauh[1] + 24}
-              textAnchor="start"
-              className="hero-minimal-label"
+            <g
+              className={`hero-interactive-port ${getDimClass('port-aefjr')}`}
+              tabIndex={0}
+              role="button"
+              aria-label={PORT_DETAILS['port-aefjr'].title}
+              onMouseEnter={() => enterDetail(PORT_DETAILS['port-aefjr'])}
+              onMouseLeave={scheduleLeave}
+              onFocus={() => enterDetail(PORT_DETAILS['port-aefjr'])}
+              onBlur={scheduleLeave}
             >
-              Abu Dhabi Air
-            </text>
+              <circle cx={pAefjr[0]} cy={pAefjr[1]} r={22} className="hero-port-hit" />
+              <g transform={`translate(${pAefjr[0]}, ${pAefjr[1]})`}>
+                <circle r={8.5} className="hero-dot-halo" />
+                <circle r={4.6} className="hero-dot-emerald" />
+              </g>
+              <text x={pAefjr[0] + 16} y={pAefjr[1] + 4} className="hero-minimal-label">
+                Fujairah
+              </text>
+            </g>
+
+            <g
+              className={`hero-interactive-port ${getDimClass('port-aeauh')}`}
+              tabIndex={0}
+              role="button"
+              aria-label={PORT_DETAILS['port-aeauh'].title}
+              onMouseEnter={() => enterDetail(PORT_DETAILS['port-aeauh'])}
+              onMouseLeave={scheduleLeave}
+              onFocus={() => enterDetail(PORT_DETAILS['port-aeauh'])}
+              onBlur={scheduleLeave}
+            >
+              <circle cx={pAeauh[0]} cy={pAeauh[1]} r={22} className="hero-port-hit" />
+              <g transform={`translate(${pAeauh[0]}, ${pAeauh[1]})`}>
+                <circle r={8.5} className="hero-dot-halo-amber" />
+                <circle r={4.6} className="hero-dot-air" />
+              </g>
+              <text
+                x={pAeauh[0] - 4}
+                y={pAeauh[1] + 24}
+                textAnchor="start"
+                className="hero-minimal-label"
+              >
+                Abu Dhabi Air
+              </text>
+            </g>
           </>
         ) : (
           <>
-            <g transform={`translate(${pOmsoh[0]}, ${pOmsoh[1]})`}>
-              <circle r={8.5} className="hero-dot-halo" />
-              <circle r={4.2} className="hero-dot-emerald" />
-            </g>
-            <text x={pOmsoh[0] + 16} y={pOmsoh[1] + 5} className="hero-minimal-label">
-              Sohar
-            </text>
-
-            <g transform={`translate(${pAekhl[0]}, ${pAekhl[1]})`}>
-              <circle r={8.5} className="hero-dot-halo" />
-              <circle r={4.6} className="hero-dot-emerald" />
-            </g>
-            <text
-              x={pAekhl[0] - 4}
-              y={pAekhl[1] + 24}
-              textAnchor="start"
-              className="hero-minimal-label"
+            <g
+              className={`hero-interactive-port ${getDimClass('port-omsoh')}`}
+              tabIndex={0}
+              role="button"
+              aria-label={PORT_DETAILS['port-omsoh'].title}
+              onMouseEnter={() => enterDetail(PORT_DETAILS['port-omsoh'])}
+              onMouseLeave={scheduleLeave}
+              onFocus={() => enterDetail(PORT_DETAILS['port-omsoh'])}
+              onBlur={scheduleLeave}
             >
-              Khalifa Port
-            </text>
+              <circle cx={pOmsoh[0]} cy={pOmsoh[1]} r={22} className="hero-port-hit" />
+              <g transform={`translate(${pOmsoh[0]}, ${pOmsoh[1]})`}>
+                <circle r={8.5} className="hero-dot-halo" />
+                <circle r={4.2} className="hero-dot-emerald" />
+              </g>
+              <text x={pOmsoh[0] + 16} y={pOmsoh[1] + 5} className="hero-minimal-label">
+                Sohar
+              </text>
+            </g>
+
+            <g
+              className={`hero-interactive-port ${getDimClass('port-aekhl')}`}
+              tabIndex={0}
+              role="button"
+              aria-label={PORT_DETAILS['port-aekhl'].title}
+              onMouseEnter={() => enterDetail(PORT_DETAILS['port-aekhl'])}
+              onMouseLeave={scheduleLeave}
+              onFocus={() => enterDetail(PORT_DETAILS['port-aekhl'])}
+              onBlur={scheduleLeave}
+            >
+              <circle cx={pAekhl[0]} cy={pAekhl[1]} r={22} className="hero-port-hit" />
+              <g transform={`translate(${pAekhl[0]}, ${pAekhl[1]})`}>
+                <circle r={8.5} className="hero-dot-halo" />
+                <circle r={4.6} className="hero-dot-emerald" />
+              </g>
+              <text
+                x={pAekhl[0] - 4}
+                y={pAekhl[1] + 24}
+                textAnchor="start"
+                className="hero-minimal-label"
+              >
+                Khalifa Port
+              </text>
+            </g>
           </>
         )}
-
       </svg>
     </div>
   );
