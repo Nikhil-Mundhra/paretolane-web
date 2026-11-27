@@ -1,52 +1,75 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  CorridorHomepage,
-  type ComingSoonScenarioId,
-  type SiteViewMode,
-} from './components/CorridorHomepage';
+import { SiteLayout } from './components/SiteLayout';
+import { CorridorHomepage } from './components/CorridorHomepage';
+import { CapabilitiesPage } from './components/CapabilitiesPage';
+import { CaseStudiesPage } from './components/CaseStudiesPage';
+import { PipelineSlaPage } from './components/PipelineSlaPage';
+import { BriefsPage } from './components/BriefsPage';
 import { TwinComingSoon } from './components/TwinComingSoon';
+import {
+  ROUTE_TITLES,
+  type ComingSoonScenarioId,
+  type PageRoute,
+} from './data/siteContent';
+
+function parseRoute(pathname: string): PageRoute {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/capabilities') return '/capabilities';
+  if (clean === '/case-studies') return '/case-studies';
+  if (clean === '/pipeline-sla') return '/pipeline-sla';
+  if (clean === '/briefs') return '/briefs';
+  if (clean === '/twin') return '/twin';
+  return '/';
+}
 
 export default function App() {
-  const [viewMode, setViewMode] = useState<SiteViewMode>(() =>
-    typeof window !== 'undefined' && window.location.pathname.startsWith('/twin')
-      ? 'coming-soon'
-      : 'full'
+  const [route, setRoute] = useState<PageRoute>(() =>
+    typeof window !== 'undefined' ? parseRoute(window.location.pathname) : '/'
   );
   const [selectedScenario, setSelectedScenario] = useState<ComingSoonScenarioId | null>(null);
 
-  const navigate = useCallback((mode: SiteViewMode, scenario?: ComingSoonScenarioId | null) => {
-    setViewMode(mode);
+  const navigate = useCallback((nextRoute: PageRoute, scenario?: ComingSoonScenarioId | null) => {
+    setRoute(nextRoute);
     if (scenario !== undefined) {
       setSelectedScenario(scenario);
-    } else if (mode === 'full') {
+    } else if (nextRoute !== '/twin') {
       setSelectedScenario(null);
     }
     if (typeof window !== 'undefined') {
-      const targetPath = mode === 'coming-soon' ? '/twin' : '/';
-      if (window.location.pathname !== targetPath) {
-        window.history?.pushState?.({}, '', targetPath);
+      if (window.location.pathname !== nextRoute) {
+        window.history?.pushState?.({}, '', nextRoute);
       }
       window.scrollTo?.(0, 0);
     }
   }, []);
 
   useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.title = ROUTE_TITLES[route];
+    }
+  }, [route]);
+
+  useEffect(() => {
     const onPopState = () => {
-      setViewMode(window.location.pathname.startsWith('/twin') ? 'coming-soon' : 'full');
+      setRoute(parseRoute(window.location.pathname));
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   return (
-    <CorridorHomepage
-      viewMode={viewMode}
-      onNavigate={navigate}
-    >
-      <TwinComingSoon
-        selectedScenario={selectedScenario}
-        onBack={() => navigate('full')}
-      />
-    </CorridorHomepage>
+    <SiteLayout currentRoute={route} onNavigate={navigate}>
+      {route === '/' && <CorridorHomepage onNavigate={navigate} />}
+      {route === '/capabilities' && <CapabilitiesPage onNavigate={navigate} />}
+      {route === '/case-studies' && <CaseStudiesPage onNavigate={navigate} />}
+      {route === '/pipeline-sla' && <PipelineSlaPage onNavigate={navigate} />}
+      {route === '/briefs' && <BriefsPage onNavigate={navigate} />}
+      {route === '/twin' && (
+        <TwinComingSoon
+          selectedScenario={selectedScenario}
+          onBack={() => navigate('/')}
+        />
+      )}
+    </SiteLayout>
   );
 }

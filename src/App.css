@@ -3626,3 +3626,691 @@ dialog.customs-dialog::backdrop {
   font-size: 0.78rem;
   color: var(--ink-slate-muted);
 }
+
+
+/* ==========================================================================
+   Responsive Single-Tree Navigation Bar (Popover Narrow + Inline Wide)
+   ========================================================================== */
+
+.site-header.is-measuring * {
+  transition: none !important;
+}
+
+.header-inner {
+  flex-wrap: nowrap;
+}
+
+.header-inner > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.ds-site-nav {
+  display: flex;
+  align-items: center;
+}
+
+.ds-menu-button {
+  anchor-name: --menu-button;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.46rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--surface-studio-border);
+  background: var(--surface-studio-card);
+  color: var(--ink-paper);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ds-menu-button:hover,
+.ds-menu-button:focus-visible {
+  border-color: var(--brand-emerald);
+  background: var(--surface-studio-elevated);
+}
+
+.ds-site-menu {
+  list-style: none;
+  margin: 0;
+  padding: 0.65rem;
+  position: fixed;
+  inset: auto;
+  inset-block-start: 4.5rem;
+  inset-block-start: anchor(--menu-button bottom);
+  inset-inline-end: 1rem;
+  inline-size: min(82dvw, 20rem);
+  max-inline-size: calc(100dvw - 2rem);
+  block-size: fit-content;
+  max-block-size: calc(100dvh - 6rem);
+  margin-block-start: 0.5rem;
+  overflow: auto;
+  border-radius: 12px;
+  border: 1px solid var(--surface-studio-border);
+  background: var(--surface-studio-card);
+  color: var(--ink-paper);
+  box-shadow: 0 18px 40px var(--shadow-ambient);
+}
+
+@supports not selector(:popover-open) {
+  .site-header:not(.is-wide) .ds-site-menu:not(.is-fallback-open) {
+    display: none;
+  }
+}
+
+.site-header:not(.is-wide) .ds-site-menu:is(:popover-open, .is-fallback-open) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.site-header.is-wide .ds-menu-button {
+  display: none;
+}
+
+.site-header.is-wide .ds-site-menu {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  inline-size: auto;
+  max-inline-size: none;
+  block-size: auto;
+  max-block-size: none;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-header.is-wide .ds-site-menu::backdrop {
+  display: none;
+}
+
+.ds-nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42rem 0.72rem;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  color: var(--ink-slate-muted);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.site-header:not(.is-wide) .ds-nav-link {
+  display: flex;
+  inline-size: 100%;
+  padding: 0.6rem 0.8rem;
+}
+
+.ds-nav-link:hover,
+.ds-nav-link:focus-visible {
+  color: var(--ink-paper);
+  background: var(--surface-studio-elevated);
+}
+
+/* Non-color-only current-page indication (WCAG 1.4.1) */
+.ds-nav-link[aria-current='page'] {
+  color: var(--ink-paper);
+  font-weight: 700;
+  background: var(--surface-studio-elevated);
+  border-color: color-mix(in oklch, var(--brand-emerald) 55%, var(--surface-studio-border));
+  box-shadow: inset 0 -2px 0 var(--brand-emerald);
+}
+
+.ds-footer-nav a[aria-current='page'] {
+  color: var(--ink-paper);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (forced-colors: active) {
+  .ds-nav-link[aria-current='page'] {
+    border: 2px solid Highlight;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .ds-nav-actions .ds-coming-soon-pill {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Subpages Shared Layout, Responsive Data Tables & Brief Reader
+   ========================================================================== */
+
+.ds-subpage-hero {
+  background: var(--surface-studio-bg);
+  color: var(--ink-paper);
+  padding: 3.25rem 0 2.75rem;
+  border-bottom: 1px solid var(--surface-studio-border);
+}
+
+.ds-subpage-hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.05rem;
+}
+
+.ds-subpage-title {
+  margin: 0;
+  max-width: 24ch;
+  font-size: clamp(2.1rem, 4.2vw, 3.35rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  color: var(--ink-paper);
+  text-wrap: balance;
+}
+
+.ds-subpage-lead {
+  margin: 0;
+  max-width: 64ch;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: var(--ink-slate-muted);
+}
+
+.ds-section-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.ds-section-head-row .ds-section-title {
+  margin-bottom: 0;
+}
+
+.ds-secondary-link {
+  gap: 0.45rem;
+}
+
+/* Capabilities Invariant List & Detail Grid */
+.ds-invariant-list {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 1.1rem 0 0;
+  border-top: 1px solid var(--surface-studio-border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ds-invariant-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-ice);
+}
+
+.ds-invariant-list svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  color: var(--brand-emerald);
+}
+
+.ds-cap-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 860px) {
+  .ds-cap-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ds-cap-detail-card {
+  background: var(--surface-studio-card);
+  border: 1px solid var(--surface-studio-border);
+  border-radius: 12px;
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.ds-cap-detail-card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--ink-paper);
+}
+
+.ds-cap-detail-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-slate-muted);
+}
+
+.ds-invariant-compact {
+  margin-top: 0.5rem;
+  padding-top: 0.85rem;
+}
+
+/* Responsive Accessible Tables (container-query stacked cards) */
+.ds-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--surface-studio-border);
+  background: var(--surface-studio-card);
+  container-type: inline-size;
+  margin-bottom: 2.25rem;
+}
+
+.ds-table-wrapper:focus-visible {
+  outline: 2px solid var(--brand-emerald);
+  outline-offset: 2px;
+}
+
+.ds-table-caption {
+  text-align: left;
+  padding: 0.9rem 1.15rem;
+  font-size: 0.84rem;
+  color: var(--ink-slate-muted);
+  border-bottom: 1px solid var(--surface-studio-border-soft);
+}
+
+.ds-data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.88rem;
+}
+
+.ds-data-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.ds-data-table thead th {
+  text-align: left;
+  padding: 0.85rem 1.1rem;
+  background: var(--surface-studio-elevated);
+  color: var(--ink-paper);
+  font-weight: 600;
+  border-bottom: 1px solid var(--surface-studio-border);
+}
+
+.ds-data-table tbody th,
+.ds-data-table tbody td {
+  padding: 0.95rem 1.1rem;
+  border-bottom: 1px solid var(--surface-studio-border-soft);
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.ds-data-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  text-align: left;
+  background: var(--surface-studio-card);
+  color: var(--ink-paper);
+  font-weight: 700;
+}
+
+.ds-data-table tbody td {
+  color: var(--ink-slate-muted);
+}
+
+.ds-data-table tbody tr:last-child th,
+.ds-data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ds-sla-code {
+  display: inline-block;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  background: color-mix(in oklch, var(--brand-amber) 14%, transparent);
+  color: var(--brand-amber);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ds-table-outcome {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  color: var(--brand-emerald);
+  font-weight: 600;
+}
+
+.ds-table-outcome svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.ds-sla-table {
+  --label-2: 'Runtime Stack';
+  --label-3: 'Latency SLA';
+  --label-4: 'Formal & Operational Guarantee';
+}
+
+.ds-case-table {
+  --label-2: 'Blocked Baseline';
+  --label-3: 'Verified Reroute';
+  --label-4: 'Outcome';
+}
+
+@container (width < 640px) {
+  .ds-data-table,
+  .ds-data-table thead,
+  .ds-data-table tbody,
+  .ds-data-table tr,
+  .ds-data-table th,
+  .ds-data-table td {
+    display: block;
+  }
+
+  .ds-data-table thead {
+    display: none;
+  }
+
+  .ds-data-table tbody tr {
+    margin: 0.85rem;
+    border: 1px solid var(--surface-studio-border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface-studio-bg);
+  }
+
+  .ds-data-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--surface-studio-elevated);
+    border-bottom: 1px solid var(--surface-studio-border);
+  }
+
+  .ds-data-table tbody td::before {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ink-paper);
+    margin-bottom: 0.25rem;
+  }
+
+  .ds-data-table tbody td:nth-child(2)::before {
+    content: var(--label-2);
+  }
+
+  .ds-data-table tbody td:nth-child(3)::before {
+    content: var(--label-3);
+  }
+
+  .ds-data-table tbody td:nth-child(4)::before {
+    content: var(--label-4);
+  }
+}
+
+/* Telemetry Grid on Pipeline SLA Page */
+.ds-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+@media (max-width: 780px) {
+  .ds-telemetry-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ds-telemetry-card {
+  background: var(--surface-studio-card);
+  border: 1px solid var(--surface-studio-border);
+  border-radius: 12px;
+  padding: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ds-telemetry-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--brand-emerald);
+}
+
+.ds-telemetry-head strong {
+  color: var(--ink-paper);
+  font-size: 0.98rem;
+}
+
+.ds-telemetry-providers {
+  font-size: 0.78rem;
+  color: var(--brand-amber);
+}
+
+.ds-telemetry-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink-slate-muted);
+}
+
+.ds-telemetry-cadence {
+  font-size: 0.76rem;
+  color: var(--ink-ice);
+  margin-top: auto;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--surface-studio-border-soft);
+}
+
+/* Briefs Page: Market Signals & Interactive Reader */
+.ds-signals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 960px) {
+  .ds-signals-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .ds-signals-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ds-signal-card {
+  background: var(--surface-studio-card);
+  border: 1px solid var(--surface-studio-border);
+  border-radius: 12px;
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ds-signal-value {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--brand-emerald);
+}
+
+.ds-signal-label {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--ink-paper);
+}
+
+.ds-signal-source {
+  font-size: 0.72rem;
+  color: var(--ink-slate-muted);
+  margin-top: auto;
+}
+
+.ds-insight-link {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-insight-selectable {
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.ds-insight-selectable.is-selected {
+  border-color: var(--brand-emerald);
+  background: var(--surface-studio-elevated);
+}
+
+.ds-insight-excerpt {
+  margin: 0.5rem 0 0;
+  padding: 0 1.1rem 1.15rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink-slate-muted);
+}
+
+.ds-brief-reader {
+  margin-top: 2rem;
+  background: var(--surface-studio-card);
+  border: 1px solid var(--surface-studio-border);
+  border-radius: 14px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+@media (max-width: 640px) {
+  .ds-brief-reader {
+    padding: 1.35rem;
+  }
+}
+
+.ds-brief-reader-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--surface-studio-border-soft);
+}
+
+.ds-brief-reader-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  font-size: 0.8rem;
+  color: var(--ink-slate-muted);
+}
+
+.ds-brief-reader-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ds-brief-reader-head h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+  line-height: 1.2;
+  color: var(--ink-paper);
+}
+
+.ds-brief-reader-excerpt {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--ink-ice);
+}
+
+.ds-brief-reader-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+
+@media (max-width: 960px) {
+  .ds-brief-reader-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ds-brief-section {
+  background: var(--surface-studio-bg);
+  border: 1px solid var(--surface-studio-border-soft);
+  border-radius: 10px;
+  padding: 1.2rem;
+}
+
+.ds-brief-section h3 {
+  margin: 0 0 0.55rem;
+  font-size: 0.96rem;
+  color: var(--ink-paper);
+}
+
+.ds-brief-section p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--ink-slate-muted);
+}
+
+.ds-brief-refs {
+  background: var(--surface-studio-bg);
+  border: 1px solid var(--surface-studio-border-soft);
+  border-radius: 10px;
+  padding: 1.1rem 1.25rem;
+}
+
+.ds-brief-refs-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--brand-amber);
+  font-size: 0.84rem;
+  margin-bottom: 0.6rem;
+}
+
+.ds-brief-refs ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--ink-slate-muted);
+}
