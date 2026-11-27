@@ -288,7 +288,7 @@ export function HeroCorridorMap({ onCaptionChange }: { onCaptionChange?: (captio
           <circle r={9} className="hero-dot-halo" />
           <circle r={5} className="hero-dot-emerald" />
         </g>
-        <text x={pInnsa[0] - 10} y={pInnsa[1] - 24} textAnchor="end" className="hero-minimal-label">
+        <text x={pInnsa[0] + 2} y={pInnsa[1] - 18} textAnchor="middle" className="hero-minimal-label">
           Nhava Sheva
         </text>
 
@@ -308,9 +308,9 @@ export function HeroCorridorMap({ onCaptionChange }: { onCaptionChange?: (captio
               <circle r={4.6} className="hero-dot-air" />
             </g>
             <text
-              x={pAeauh[0] - 16}
-              y={pAeauh[1] + 20}
-              textAnchor="end"
+              x={pAeauh[0] - 4}
+              y={pAeauh[1] + 24}
+              textAnchor="start"
               className="hero-minimal-label"
             >
               Abu Dhabi Air
@@ -320,7 +320,7 @@ export function HeroCorridorMap({ onCaptionChange }: { onCaptionChange?: (captio
           <>
             <g transform={`translate(${pOmsoh[0]}, ${pOmsoh[1]})`}>
               <circle r={8.5} className="hero-dot-halo" />
-              <circle r={4.6} className="hero-dot-emerald" />
+              <circle r={4.2} className="hero-dot-emerald" />
             </g>
             <text x={pOmsoh[0] + 16} y={pOmsoh[1] + 5} className="hero-minimal-label">
               Sohar
@@ -331,9 +331,9 @@ export function HeroCorridorMap({ onCaptionChange }: { onCaptionChange?: (captio
               <circle r={4.6} className="hero-dot-emerald" />
             </g>
             <text
-              x={pAekhl[0] - 16}
-              y={pAekhl[1] + 20}
-              textAnchor="end"
+              x={pAekhl[0] - 4}
+              y={pAekhl[1] + 24}
+              textAnchor="start"
               className="hero-minimal-label"
             >
               Khalifa Port
