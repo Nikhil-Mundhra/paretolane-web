@@ -31,11 +31,11 @@ export function CapabilitiesPage({ onNavigate }: CapabilitiesPageProps) {
           </p>
           <div className="ds-hero-actions">
             <a
-              href="/twin"
+              href="/contact"
               className="ds-cta-pill"
               onClick={(e) => {
                 e.preventDefault();
-                onNavigate('/twin', null);
+                onNavigate('/contact', null);
               }}
             >
               <span>Live Twin — Coming Soon</span>

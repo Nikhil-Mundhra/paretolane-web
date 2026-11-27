@@ -1,10 +1,10 @@
-import { ArrowLeft, Clock, Cpu, Globe2, ShieldCheck, Terminal } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock, Cpu, Globe2, ShieldCheck, Terminal } from 'lucide-react';
 import { CorridorBrandMark } from './CorridorBrandMark';
-import type { ComingSoonScenarioId } from '../data/siteContent';
+import type { ComingSoonScenarioId, PageRoute } from '../data/siteContent';
 
 interface TwinComingSoonProps {
   selectedScenario: ComingSoonScenarioId | null;
-  onBack: () => void;
+  onNavigate: (route: PageRoute, scenario?: ComingSoonScenarioId | null) => void;
 }
 
 const SCENARIO_PREVIEWS: Record<
@@ -58,7 +58,7 @@ const UPCOMING_MODULES = [
   },
 ] as const;
 
-export function TwinComingSoon({ selectedScenario, onBack }: TwinComingSoonProps) {
+export function TwinComingSoon({ selectedScenario, onNavigate }: TwinComingSoonProps) {
   const preview = selectedScenario ? SCENARIO_PREVIEWS[selectedScenario] : null;
 
   return (
@@ -113,10 +113,27 @@ export function TwinComingSoon({ selectedScenario, onBack }: TwinComingSoonProps
           </div>
 
           <div className="ds-coming-soon-actions">
-            <button type="button" className="ds-cta-pill" onClick={onBack}>
-              <ArrowLeft size={14} aria-hidden="true" />
-              <span>Back to Overview</span>
-            </button>
+            <div className="ds-hero-actions">
+              <a
+                href="/contact"
+                className="ds-cta-pill"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/contact', selectedScenario);
+                }}
+              >
+                <span>Contact Us for Early Access</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                className="ds-secondary-link"
+                onClick={() => onNavigate('/')}
+              >
+                <ArrowLeft size={14} aria-hidden="true" />
+                <span>Back to Overview</span>
+              </button>
+            </div>
             <span className="ds-coming-soon-note mono">
               India · Oman · UAE · Europe Corridor · &lt; 400 ms P99 Target
             </span>

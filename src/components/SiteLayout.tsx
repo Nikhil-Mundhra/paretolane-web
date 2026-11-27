@@ -183,12 +183,12 @@ export function SiteLayout({ currentRoute, onNavigate, children }: SiteLayoutPro
               <span>Coming Soon</span>
             </span>
             <a
-              href="/twin"
+              href="/contact"
               className="ds-cta-pill"
-              aria-current={currentRoute === '/twin' ? 'page' : undefined}
-              onClick={(e) => handleNavClick(e, '/twin', null)}
+              aria-current={currentRoute === '/contact' ? 'page' : undefined}
+              onClick={(e) => handleNavClick(e, '/contact', null)}
             >
-              <span>Live Twin Preview</span>
+              <span>Contact Us</span>
               <ArrowRight size={14} aria-hidden="true" />
             </a>
           </div>
@@ -289,6 +289,13 @@ export function SiteLayout({ currentRoute, onNavigate, children }: SiteLayoutPro
                   {item.path === '/twin' ? 'Live Twin (Coming Soon)' : item.label}
                 </a>
               ))}
+              <a
+                href="/contact"
+                aria-current={currentRoute === '/contact' ? 'page' : undefined}
+                onClick={(e) => handleNavClick(e, '/contact', null)}
+              >
+                Contact Us
+              </a>
             </nav>
             <div className="ds-footer-copy">
               <span>ParetoLane · Neuro-Symbolic Corridor Engine</span>

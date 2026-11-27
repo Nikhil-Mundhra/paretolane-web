@@ -4,9 +4,17 @@ export type PageRoute =
   | '/case-studies'
   | '/pipeline-sla'
   | '/briefs'
-  | '/twin';
+  | '/twin'
+  | '/contact';
 
 export type ComingSoonScenarioId = 'biologics' | 'ev';
+
+export const CONTACT_INFO = {
+  email: 'nikhil.mundhra@nyu.edu',
+  mailto: 'mailto:nikhil.mundhra@nyu.edu',
+  whatsappUrl:
+    'https://api.whatsapp.com/send/?phone=917060410033&text&type=phone_number&app_absent=0',
+} as const;
 
 export interface NavItem {
   path: PageRoute;
@@ -28,6 +36,7 @@ export const ROUTE_TITLES: Record<PageRoute, string> = {
   '/pipeline-sla': 'Pipeline SLA (< 400 ms P99) — ParetoLane',
   '/briefs': 'Research & Corridor Briefs — ParetoLane',
   '/twin': 'Live Digital Twin (Coming Soon) — ParetoLane',
+  '/contact': 'Contact Us — ParetoLane',
 };
 
 export const STOCK_MEDIA = {

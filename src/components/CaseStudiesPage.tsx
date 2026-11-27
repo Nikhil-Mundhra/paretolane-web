@@ -103,7 +103,7 @@ export function CaseStudiesPage({ onNavigate }: CaseStudiesPageProps) {
                 <button
                   type="button"
                   className="ds-cta-pill ds-cta-sm"
-                  onClick={() => onNavigate('/twin', 'biologics')}
+                  onClick={() => onNavigate('/contact', 'biologics')}
                 >
                   <span>Preview in Live Twin · Coming Soon</span>
                   <ArrowRight size={13} aria-hidden="true" />
@@ -142,7 +142,7 @@ export function CaseStudiesPage({ onNavigate }: CaseStudiesPageProps) {
                 <button
                   type="button"
                   className="ds-cta-pill ds-cta-sm"
-                  onClick={() => onNavigate('/twin', 'ev')}
+                  onClick={() => onNavigate('/contact', 'ev')}
                 >
                   <span>Preview in Live Twin · Coming Soon</span>
                   <ArrowRight size={13} aria-hidden="true" />

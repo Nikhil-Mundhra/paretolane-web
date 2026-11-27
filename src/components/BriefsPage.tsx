@@ -118,11 +118,11 @@ export function BriefsPage({ onNavigate }: BriefsPageProps) {
 
             <div className="ds-coming-soon-actions">
               <a
-                href="/twin"
+                href="/contact"
                 className="ds-cta-pill"
                 onClick={(e) => {
                   e.preventDefault();
-                  onNavigate('/twin', null);
+                  onNavigate('/contact', null);
                 }}
               >
                 <span>Preview Live Twin · Coming Soon</span>

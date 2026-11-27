@@ -188,11 +188,11 @@ export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
             </p>
             <div className="ds-hero-actions">
               <a
-                href="/twin"
+                href="/contact"
                 className="ds-cta-pill"
                 onClick={(e) => {
                   e.preventDefault();
-                  onNavigate('/twin', null);
+                  onNavigate('/contact', null);
                 }}
               >
                 <span>Live Twin — Coming Soon</span>
@@ -353,7 +353,7 @@ export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
                 <button
                   type="button"
                   className="ds-cta-pill ds-cta-sm"
-                  onClick={() => onNavigate('/twin', 'biologics')}
+                  onClick={() => onNavigate('/contact', 'biologics')}
                 >
                   <span>Twin scenario · Coming Soon</span>
                   <ArrowRight size={13} aria-hidden="true" />
@@ -394,7 +394,7 @@ export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
                 <button
                   type="button"
                   className="ds-cta-pill ds-cta-sm"
-                  onClick={() => onNavigate('/twin', 'ev')}
+                  onClick={() => onNavigate('/contact', 'ev')}
                 >
                   <span>Twin scenario · Coming Soon</span>
                   <ArrowRight size={13} aria-hidden="true" />

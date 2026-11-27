@@ -6,6 +6,7 @@ import { CaseStudiesPage } from './components/CaseStudiesPage';
 import { PipelineSlaPage } from './components/PipelineSlaPage';
 import { BriefsPage } from './components/BriefsPage';
 import { TwinComingSoon } from './components/TwinComingSoon';
+import { ContactPage } from './components/ContactPage';
 import {
   ROUTE_TITLES,
   type ComingSoonScenarioId,
@@ -19,6 +20,7 @@ function parseRoute(pathname: string): PageRoute {
   if (clean === '/pipeline-sla') return '/pipeline-sla';
   if (clean === '/briefs') return '/briefs';
   if (clean === '/twin') return '/twin';
+  if (clean === '/contact') return '/contact';
   return '/';
 }
 
@@ -32,7 +34,7 @@ export default function App() {
     setRoute(nextRoute);
     if (scenario !== undefined) {
       setSelectedScenario(scenario);
-    } else if (nextRoute !== '/twin') {
+    } else if (nextRoute !== '/twin' && nextRoute !== '/contact') {
       setSelectedScenario(null);
     }
     if (typeof window !== 'undefined') {
@@ -67,7 +69,13 @@ export default function App() {
       {route === '/twin' && (
         <TwinComingSoon
           selectedScenario={selectedScenario}
-          onBack={() => navigate('/')}
+          onNavigate={navigate}
+        />
+      )}
+      {route === '/contact' && (
+        <ContactPage
+          selectedScenario={selectedScenario}
+          onNavigate={navigate}
         />
       )}
     </SiteLayout>
