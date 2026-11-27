@@ -3,18 +3,17 @@ import {
   ArrowRight,
   CheckCircle2,
   ChevronRight,
-  Clock,
   Cpu,
   Pause,
   Play,
 } from 'lucide-react';
+import { HeroCorridorMap } from './HeroCorridorMap';
 import {
   CAPABILITIES,
   FAQS,
   GATEWAY_NODES,
   INSIGHTS,
   METHODOLOGY_STEPS,
-  SLA_STAGES,
   STOCK_MEDIA,
   VERTICALS,
   type ComingSoonScenarioId,
@@ -25,30 +24,12 @@ interface CorridorHomepageProps {
   onNavigate: (route: PageRoute, scenario?: ComingSoonScenarioId | null) => void;
 }
 
-const HERO_FLIP_WORDS = ['Z3+MILP', 'Cold-Chain', 'CEPA 0%', 'Bonded Rail'] as const;
-
-function HeroWordFlip() {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
-    const id = window.setInterval(() => {
-      setIndex((prev) => (prev + 1) % HERO_FLIP_WORDS.length);
-    }, 2400);
-    return () => window.clearInterval(id);
-  }, []);
-
-  return (
-    <span className="ds-hero-flip" aria-live="off">
-      {HERO_FLIP_WORDS[index]}
-    </span>
-  );
-}
+const HERO_PROOF_METRICS = [
+  { value: '< 400 ms', label: 'End-to-end verified reroute SLA' },
+  { value: '0%', label: 'Hallucinated customs or tariff routes' },
+  { value: '2°C to 8°C', label: 'Formal EU GDP cold-chain proof' },
+  { value: '$101.25B', label: 'India–UAE corridor trade (FY 2025–26)' },
+] as const;
 
 export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
   const [activeCapIndex, setActiveCapIndex] = useState(0);
@@ -167,66 +148,59 @@ export function CorridorHomepage({ onNavigate }: CorridorHomepageProps) {
 
   return (
     <div ref={rootRef}>
-      {/* Architectural Split Hero */}
-      <section id="top" className="ds-hero" aria-label="Corridor Hero">
-        <div className="ds-container ds-hero-grid">
-          <div className="ds-hero-copy">
-            <div className="ds-hero-status-row">
-              <span className="ds-coming-soon-badge">
-                <Clock size={13} aria-hidden="true" />
-                <span>Coming Soon · Private Corridor Pilot</span>
-              </span>
+      {/* Architectural Command Hero with Interactive Gulf Corridor Map */}
+      <section id="top" className="ds-hero ds-hero-stage" aria-label="Corridor Hero">
+        <div className="ds-container">
+          <div className="ds-hero-grid ds-hero-stage-grid">
+            <div className="ds-hero-copy">
+              <h1 className="ds-hero-h1 ds-hero-stage-h1">
+                Sub-second rerouting when chokepoints close.
+              </h1>
+              <p className="ds-hero-sub">
+                ParetoLane shifts blocked cargo across sea, bonded rail, and air while formally
+                proving GCC customs, 0% CEPA tariffs, and 2°C–8°C cold-chain limits before
+                dispatch.
+              </p>
+              <div className="ds-hero-actions">
+                <a
+                  href="/contact"
+                  className="ds-cta-pill ds-cta-lg"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/contact', null);
+                  }}
+                >
+                  <span>Request Pilot Access</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </a>
+                <a
+                  href="/case-studies"
+                  className="ds-secondary-link ds-cta-lg"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/case-studies');
+                  }}
+                >
+                  Explore Case Studies
+                </a>
+              </div>
+              <p className="ds-hero-corridor-note">
+                India, Oman, UAE, and Europe corridor — private pilot launching soon.
+              </p>
             </div>
-            <h1 className="ds-hero-h1">
-              Unmatched <HeroWordFlip />{' '}
-              <span className="ds-hero-h1-suffix">Routing</span>
-            </h1>
-            <p className="ds-hero-sub">
-              The Autonomous Cargo Rerouting &amp; Customs Engine — deterministic multimodal
-              rerouting and Z3 SMT compliance verification across the India, Oman, UAE, and Europe
-              trade corridor.
-            </p>
-            <div className="ds-hero-actions">
-              <a
-                href="/contact"
-                className="ds-cta-pill"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('/contact', null);
-                }}
-              >
-                <span>Live Twin — Coming Soon</span>
-                <ArrowRight size={14} aria-hidden="true" />
-              </a>
-              <a
-                href="/capabilities"
-                className="ds-secondary-link"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('/capabilities');
-                }}
-              >
-                Engine Architecture
-              </a>
+
+            <div className="ds-hero-visual">
+              <HeroCorridorMap />
             </div>
           </div>
 
-          <div className="ds-hero-contract" aria-label="Pipeline latency contract">
-            <div className="ds-contract-head">
-              <span>End-to-end solver contract</span>
-              <span className="ds-contract-sla tabular">&lt; 400 ms P99</span>
-            </div>
-            <div className="ds-contract-rows">
-              {SLA_STAGES.map((item) => (
-                <div key={item.stage} className="ds-contract-row">
-                  <div>
-                    <strong>{item.stage}</strong>
-                    <span>{item.role}</span>
-                  </div>
-                  <code className="tabular">{item.budget}</code>
-                </div>
-              ))}
-            </div>
+          <div className="ds-hero-proof-strip" aria-label="Verified corridor benchmarks">
+            {HERO_PROOF_METRICS.map((item) => (
+              <div key={item.label} className="ds-hero-proof-cell">
+                <strong className="tabular">{item.value}</strong>
+                <span>{item.label}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>

@@ -4401,3 +4401,510 @@ dialog.customs-dialog::backdrop {
 .ds-contact-card .ds-cta-pill {
   margin-top: auto;
 }
+
+
+/* ==========================================================================
+   Hero Stage Upgrade: Interactive Gulf Corridor Cartography & Proof Strip
+   ========================================================================== */
+
+.ds-hero-stage {
+  position: relative;
+  padding: 2.75rem 0 2rem;
+  background:
+    radial-gradient(
+      62% 85% at 72% 38%,
+      color-mix(in oklch, var(--brand-emerald) 10%, transparent) 0%,
+      transparent 72%
+    ),
+    var(--surface-studio-bg);
+}
+
+.ds-hero-stage-grid {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+  gap: 2.5rem;
+  align-items: center;
+}
+
+@media (max-width: 1080px) {
+  .ds-hero-stage-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+.ds-hero-stage-h1 {
+  font-size: clamp(2.35rem, 3.85vw, 3.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  max-width: 15ch;
+}
+
+.ds-cta-lg {
+  padding: 0.68rem 1.2rem;
+  font-size: 0.88rem;
+}
+
+.ds-hero-corridor-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-slate-dim);
+}
+
+.ds-hero-visual {
+  min-width: 0;
+}
+
+.hero-map-shell {
+  border-radius: 14px;
+  border: 1px solid var(--surface-studio-border);
+  background: var(--surface-studio-card);
+  overflow: hidden;
+  box-shadow: 0 24px 60px color-mix(in oklch, var(--shadow-ambient) 85%, transparent);
+}
+
+.hero-map-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface-studio-elevated);
+  border-bottom: 1px solid var(--surface-studio-border);
+}
+
+.hero-map-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.hero-map-tab {
+  padding: 0.36rem 0.72rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-slate-muted);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.hero-map-tab:hover {
+  color: var(--ink-paper);
+  background: color-mix(in oklch, var(--ink-paper) 6%, transparent);
+}
+
+.hero-map-tab:focus-visible {
+  outline: 2px solid var(--brand-emerald);
+  outline-offset: 2px;
+}
+
+.hero-map-tab.is-active {
+  color: var(--ink-paper);
+  background: var(--surface-studio-bg);
+  border-color: color-mix(in oklch, var(--brand-emerald) 48%, var(--surface-studio-border));
+}
+
+.hero-map-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.28rem 0.62rem;
+  border-radius: 6px;
+  background: color-mix(in oklch, var(--brand-emerald) 12%, transparent);
+  border: 1px solid color-mix(in oklch, var(--brand-emerald) 34%, transparent);
+  color: var(--brand-emerald);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.hero-map-canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 780 / 420;
+  background: var(--surface-studio-bg);
+}
+
+.hero-map-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-map-graticule line {
+  stroke: oklch(80% 0.02 245 / 0.07);
+  stroke-width: 1;
+}
+
+.hero-land-base {
+  fill: oklch(18.5% 0.032 254);
+  stroke: oklch(68% 0.03 245 / 0.22);
+  stroke-width: 0.8;
+}
+
+.hero-land-gulf {
+  fill: oklch(22.5% 0.038 250);
+  stroke: oklch(72% 0.07 175 / 0.36);
+  stroke-width: 1.05;
+}
+
+.hero-map-water-labels text {
+  fill: oklch(72% 0.025 245 / 0.28);
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  user-select: none;
+}
+
+.hero-route-blocked {
+  fill: none;
+  stroke: var(--danger-vivid);
+  stroke-width: 2.1;
+  stroke-dasharray: 6 6;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.hero-route-glow {
+  fill: none;
+  stroke: var(--brand-emerald);
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.28;
+}
+
+.hero-route-verified {
+  fill: none;
+  stroke: url(#verifiedRouteGrad);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+.hero-route-flow {
+  fill: none;
+  stroke: var(--ink-paper);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 7 22;
+  opacity: 0.9;
+  animation: heroFlowDash 2.6s linear infinite;
+}
+
+.hero-route-land-glow {
+  fill: none;
+  stroke: var(--brand-amber);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+.hero-route-land {
+  fill: none;
+  stroke: var(--brand-amber);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+.hero-route-air-glow {
+  fill: none;
+  stroke: var(--brand-amber);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  opacity: 0.26;
+}
+
+.hero-route-air {
+  fill: none;
+  stroke: url(#airBridgeGrad);
+  stroke-width: 2.3;
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+}
+
+.hero-route-air-flow {
+  fill: none;
+  stroke: var(--ink-paper);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 5 26;
+  opacity: 0.9;
+  animation: heroFlowDash 2.1s linear infinite;
+}
+
+@keyframes heroFlowDash {
+  from {
+    stroke-dashoffset: 29;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hero-hazard-ring-outer {
+  fill: color-mix(in oklch, var(--danger-vivid) 14%, transparent);
+  stroke: color-mix(in oklch, var(--danger-vivid) 55%, transparent);
+  stroke-width: 1.2;
+  animation: heroHazardPulse 2.4s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hero-hazard-ring-inner {
+  fill: color-mix(in oklch, var(--danger-vivid) 22%, transparent);
+  stroke: var(--danger-vivid);
+  stroke-width: 1.2;
+}
+
+.hero-hazard-core {
+  fill: var(--danger-vivid);
+  stroke: var(--ink-paper);
+  stroke-width: 1.2;
+}
+
+@keyframes heroHazardPulse {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0.08;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-route-flow,
+  .hero-route-air-flow,
+  .hero-hazard-ring-outer {
+    animation: none;
+  }
+}
+
+.hero-dot-halo {
+  fill: color-mix(in oklch, var(--brand-emerald) 24%, transparent);
+}
+
+.hero-dot-halo-amber {
+  fill: color-mix(in oklch, var(--brand-amber) 24%, transparent);
+}
+
+.hero-dot-emerald {
+  fill: var(--brand-emerald);
+  stroke: var(--ink-obsidian);
+  stroke-width: 1.5;
+}
+
+.hero-dot-air {
+  fill: var(--brand-amber);
+  stroke: var(--ink-obsidian);
+  stroke-width: 1.5;
+}
+
+.hero-dot-danger {
+  fill: var(--danger-vivid);
+  stroke: var(--ink-obsidian);
+  stroke-width: 1.4;
+}
+
+.hero-dot-muted {
+  fill: var(--ink-slate-muted);
+}
+
+.hero-leader-danger {
+  stroke: color-mix(in oklch, var(--danger-vivid) 70%, transparent);
+  stroke-width: 1.2;
+}
+
+.hero-leader-emerald {
+  stroke: color-mix(in oklch, var(--brand-emerald) 70%, transparent);
+  stroke-width: 1.2;
+}
+
+.hero-leader-muted {
+  stroke: oklch(68% 0.02 248 / 0.45);
+  stroke-width: 1;
+}
+
+.hero-callout-box {
+  fill: oklch(13% 0.032 258 / 0.94);
+  stroke: color-mix(in oklch, var(--brand-emerald) 45%, var(--surface-studio-border));
+  stroke-width: 1;
+}
+
+.hero-callout-box-danger {
+  fill: oklch(14% 0.038 22 / 0.94);
+  stroke: color-mix(in oklch, var(--danger-vivid) 62%, transparent);
+  stroke-width: 1;
+}
+
+.hero-callout-code {
+  fill: var(--ink-paper);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hero-callout-amber {
+  fill: var(--brand-amber);
+}
+
+.hero-callout-title-danger {
+  fill: var(--ink-paper);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hero-callout-sub-danger {
+  fill: var(--danger-soft);
+  font-family: var(--font-mono);
+  font-size: 9.8px;
+  font-weight: 600;
+}
+
+.hero-callout-muted {
+  fill: var(--ink-slate-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.hero-legend-pill {
+  fill: oklch(12.5% 0.032 260 / 0.92);
+  stroke: var(--surface-studio-border);
+  stroke-width: 1;
+}
+
+.hero-legend-text {
+  fill: var(--ink-ice);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* Docked Verification Readout Bar */
+.hero-map-telemetry {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--surface-studio-border);
+  background: var(--surface-studio-card);
+}
+
+@media (max-width: 600px) {
+  .hero-map-telemetry {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hero-map-telem-cell {
+  padding: 0.72rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  border-bottom: 1px solid var(--surface-studio-border-soft);
+  border-right: 1px solid var(--surface-studio-border-soft);
+}
+
+.hero-map-telem-cell:nth-child(2n) {
+  border-right: 0;
+}
+
+.hero-map-telem-cell:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .hero-map-telem-cell {
+    border-right: 0;
+    border-bottom: 1px solid var(--surface-studio-border-soft);
+  }
+  .hero-map-telem-cell:last-child {
+    border-bottom: 0;
+  }
+}
+
+.hero-telem-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  color: var(--ink-slate-muted);
+}
+
+.hero-icon-danger {
+  color: var(--danger-soft);
+  flex-shrink: 0;
+}
+
+.hero-icon-emerald {
+  color: var(--brand-emerald);
+  flex-shrink: 0;
+}
+
+.hero-telem-val-danger {
+  font-size: 0.82rem;
+  color: var(--danger-soft);
+  font-weight: 600;
+}
+
+.hero-telem-val-emerald {
+  font-size: 0.84rem;
+  color: var(--brand-emerald);
+  font-weight: 700;
+}
+
+.hero-telem-val-paper {
+  font-size: 0.84rem;
+  color: var(--ink-paper);
+  font-weight: 700;
+}
+
+.hero-telem-val-mono {
+  font-size: 0.78rem;
+  color: var(--brand-amber);
+  font-weight: 600;
+}
+
+/* Bottom Proof Strip Inside Hero */
+.ds-hero-proof-strip {
+  margin-top: 2.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--surface-studio-border-soft);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 860px) {
+  .ds-hero-proof-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .ds-hero-proof-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ds-hero-proof-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.ds-hero-proof-cell strong {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ink-paper);
+}
+
+.ds-hero-proof-cell span {
+  font-size: 0.82rem;
+  color: var(--ink-slate-muted);
+}

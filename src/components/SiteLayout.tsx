@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
-  Clock,
   Cpu,
   Globe2,
   Layers,
@@ -178,10 +177,6 @@ export function SiteLayout({ currentRoute, onNavigate, children }: SiteLayoutPro
           </nav>
 
           <div className="ds-nav-actions">
-            <span className="ds-coming-soon-pill">
-              <Clock size={12} aria-hidden="true" />
-              <span>Coming Soon</span>
-            </span>
             <a
               href="/contact"
               className="ds-cta-pill"
